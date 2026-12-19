@@ -35,5 +35,11 @@ identidade pessoal vem de `include.path = D:/meus_projetos/.gitconfig-pessoal` n
 ## Verificação
 
 ```bash
-# preencher na Fase 0
+npm run lint    # ESLint
+npm test        # gera cartas.json e roda o Vitest
+npm run build   # gera cartas.json, checa tipos e faz o build do PWA
+npm run dev     # http://localhost:5173/guerra_dos_melhores/
 ```
+
+O CI (`.github/workflows/deploy.yml`) roda os três primeiros e publica no GitHub Pages a cada push
+na `main`. `src/dados/cartas.json` é gerado: edite `docs/cartas.csv`.
