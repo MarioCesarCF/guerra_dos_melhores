@@ -1,0 +1,10 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+.claude/settings.local.json
+# exportações do Canva com nomes genéricos; a cópia versionada é artes-id/ (mapa em docs/artes.csv)
+assets/originais/artes/
+# gerado por scripts/cartas.ts
+src/dados/cartas.json

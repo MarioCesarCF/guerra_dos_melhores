@@ -1,0 +1,108 @@
+id,nome,tipo,categoria,custo,poder,habilidade,frase,imagem
+luffy,Monkey D. Luffy,personagem,constante,2,3,"Constante: +5 de Poder se o oponente tiver uma carta com 4 ou mais de poder neste local.",,luffy.png
+sanji,Vismoke Sanji,personagem,ao_revelar,3,3,"Ao Revelar: Suas cartas nos outros locais recebem +1 de Poder.",,sanji.png
+boa-hancock,Boa Hancock,personagem,ao_revelar,1,3,"Ao Revelar: Destrói uma carta aleatória do oponente neste local com até 3 de custo.",,boa-hancock.png
+nami,"Nami, a Gatuna",personagem,ao_revelar,1,2,"Ao Revelar: Retorna uma carta aleatória do oponente para a mão dele. O custo dela aumenta em +1. (máximo 6)",,nami.png
+franky,Franky,personagem,ao_revelar,3,4,"Ao Revelar: Se funde com uma carta sua e adiciona +2 de poder.",,franky.png
+zoro,Roronoa Zoro,personagem,ao_revelar,4,6,"Ao Revelar: Destrói uma carta aleatória do oponente com poder 5 ou mais neste local.",,zoro.png
+brook,"Brook, Soul King",personagem,condicional,2,3,"Se for destruído volta a vida em um local aleatório com o dobro do poder.",,brook.png
+usopp,God Usopp,personagem,ao_revelar,1,2,"Ao Revelar: Uma carta aleatória do oponente neste local recebe -3 de poder.",,usopp.png
+robin,Nico Robin,personagem,constante,3,4,"Constante: Nenhuma carta pode ser adicionada a este local",,robin.png
+rob-lucci,Rob Lucci,personagem,ao_revelar,2,2,"Ao Revelar: Se o oponente jogou uma carta aqui neste turno recebe +4 de Poder.",,rob-lucci.png
+fujitora,Almirante Fujitora,personagem,ao_revelar,6,7,"Ao Revelar: Inverte o poder e custo de todas as outras cartas neste local.",,fujitora.png
+smoker,Capitão Smoker,personagem,condicional,2,4,"Suas cartas jogadas neste local só são reveladas no final do jogo.",,smoker.png
+akainu,Almirante Akainu,personagem,ao_revelar,5,8,"Ao Revelar: Destrói uma carta aleatória do oponente neste local.",,akainu.png
+jinbe,Jinbe,personagem,constante,4,5,"Constante: Suas cartas no local à direita deste recebem +2 de poder",,jinbe.png
+bartolomeo,Bartolomeo,personagem,constante,2,4,"Constante: Suas cartas neste local não podem ser destruídas.",,bartolomeo.png
+yamato,Yamato,personagem,ao_revelar,4,5,"Ao Revelar: Recebe +1 de Poder por cada carta do oponente neste local.",,yamato.png
+chopper,Chopper,personagem,ao_revelar,2,2,"Ao Revelar: Embaralha uma Rumble Ball no deck.",,chopper.png
+sunny,Sunny,personagem,ao_revelar,2,4,"Ao Revelar: Move todas suas cartas para locais aleatórios e elas recebem +2 de Poder.",,sunny.png
+ace,Portgas D. Ace,personagem,ao_revelar,2,3,"Ao Revelar: Compre uma carta e ela custa 2 a menos.",,ace.png
+crocodile,Crocodile,personagem,ao_revelar,3,5,"Ao Revelar: Preencha todos os espaços vazios neste local com Areia.",,crocodile.png
+law,Trafalgar D. Law,personagem,constante,1,3,"Constante: Após revelar, todas as cartas são movidas para locais aleatórios.",,law.png
+big-mom,Big Mom,personagem,ao_revelar,4,6,"Ao Revelar: Destrói um dos outros locais (aleatoriamente).",,big-mom.png
+kuma,Bartholomew Kuma,personagem,ao_revelar,5,7,"Ao Revelar: Remove todos os redutores de poder às suas cartas provocados por cartas.",,kuma.png
+kizaru,Almirante Kizaru,personagem,ao_revelar,4,4,"Ao Revelar: Descarta a carta do topo do deck do oponente e recebe Poder igual ao dela.",,kizaru.png
+caesar,Caesar Clown,personagem,constante,2,5,"Constante: Todas as outras cartas neste local tem -1 de Poder.",,caesar.png
+arlong,Arlong,personagem,ao_revelar,2,4,"Ao Revelar: Adiciona 2 Homens Peixe à mão do seu oponente.",,arlong.png
+shanks,"Shanks, o Ruivo",personagem,constante,4,0,"Constante: Todas as cartas do oponente tem -1 de Poder.",,shanks.png
+teach,Marshall D. Teach,personagem,constante,4,6,"Constante: Habilidades Ao Revelar e Constante não funcionam neste local.",,teach.png
+kaido,Kaido,personagem,ao_revelar,5,6,"Ao Revelar: Adiciona um Pirata Bestial aos outros locais.",,kaido.png
+kid,Eustass Kid,personagem,constante,2,3,"Constante: O local à direita deste recebe +3 de Poder.",,kid.png
+roger,Gol D. Roger,personagem,ao_revelar,6,10,"Ao Revelar: Embaralha o One Piece no seu deck e o jogo terá 7 turnos.",,roger.png
+dragon,Monkey D. Dragon,personagem,ao_revelar,4,6,"Ao Revelar: Move as cartas do oponente neste local para outros.",,dragon.png
+aokiji,Ex-Almirante Aokiji,personagem,ao_revelar,3,4,"Ao Revelar: Aumenta em +1 o custo de todas as cartas na mão do oponente (até 6).",,aokiji.png
+newgate,Edward Newgate,personagem,constante,6,14,"Constante: Recebe -4 de Poder se o oponente tiver 4 cartas neste local.",,newgate.png
+doflamingo,Doflamingo,personagem,ao_revelar,5,2,"Ao Revelar: Puxa uma carta aleatória do oponente neste local para o seu lado.",,doflamingo.png
+marco,"Marco, a Fenix",personagem,ao_revelar,2,3,"Ao Revelar: Invoca suas cartas descartadas em locais aleatórios.",,marco.png
+bon-clay,Bon Clay,personagem,ao_revelar,3,0,"Ao Revelar: Descarta uma carta do oponente e se torna uma cópia dela.",,bon-clay.png
+ryokugyu,Ryoukugyu,personagem,constante,4,5,"Constante: Recebe +5 de Poder se você tiver algum local vazio.",,ryokugyu.png
+enel,Enel,personagem,ao_revelar,3,3,"Ao Revelar: No próximo turno você recebe +2 de Energia.",,enel.png
+garp,Monkey D. Garp,personagem,condicional,2,2,"Recebe +1 de Poder toda vez que o oponente jogar uma carta.",,garp.png
+sabo,"Sabo, Revolucionário",personagem,ao_revelar,4,0,"Ao Revelar: Descarta até duas cartas e recebe Poder igual ao delas.",,sabo.png
+mihawk,Dracule Mihawk,personagem,constante,4,8,"Constante: Recebe +4 de Poder se esta for sua única carta neste local.",,mihawk.png
+buggy,"Buggy, o Palhaço",personagem,ao_revelar,1,2,"Ao Revelar: Adiciona um Mini Buggy para o oponente neste local.",,buggy.png
+alvida,Alvida,personagem,sem_habilidade,0,3,,"Quem é a mais bonita de todos os oceanos?",alvida.png
+rayleigh,Rayleigh,personagem,constante,3,5,"Constante: O Poder de suas cartas neste local não diminui.",,rayleigh.png
+foxy,Foxy,personagem,constante,1,2,"Constante: Suas cartas sem habilidades recebem +2 de Poder.",,foxy.png
+oden,Oden,personagem,ao_revelar,4,4,"Ao Revelar: Duas cartas aleatórias suas recebem +3 de Poder.",,oden.png
+koby,Koby,personagem,condicional,1,4,"Esta carta pode ser movida a cada turno",,koby.png
+crocus,Crocus,personagem,constante,5,2,"Constante: todas as suas cartas em jogo ganham +1 de poder.",,crocus.png
+shiryu,Shiryu Da Chuva,personagem,condicional,2,3,"Todo turno em que o oponente não jogar neste local ganha +2 de poder.",,shiryu.png
+blueno,Blueno,personagem,condicional,3,4,"Toda vez que for ser destruído se move para um local aleatório e ganha +2 de poder.",,blueno.png
+baby-5,Baby 5,personagem,constante,3,3,"Constante: Ao final de cada turno destrói uma carta aleatória neste local.",,baby-5.png
+sugar,Sugar,personagem,ao_revelar,2,2,"Ao Revelar: transforma todas as cartas com poder 4 ou menos em bonecos.",,sugar.png
+pudding,Charlotte Pudding,personagem,ao_revelar,2,3,"Ao Revelar: Reduz o poder de uma carta aleatória do oponente neste local para 0.",,pudding.png
+jozu,Jozu Do Diamante,personagem,constante,4,6,"Constante: Não pode ser destruído nem receber nenhum redutor de poder.",,jozu.png
+wapol,Wapol,personagem,ao_revelar,5,2,"Ao Revelar: Destrói todas as cartas com até 3 de poder neste local e recebe poder igual ao delas.",,wapol.png
+oars,Oars,personagem,sem_habilidade,5,13,,"GOMU GOMU N--? O que?",oars.png
+jaguar-d-saul,Jaguar D. Saul,personagem,ao_revelar,4,3,"Ao Revelar: Da +2 de poder para todas as suas outras cartas neste local.",,jaguar-d-saul.png
+cracker,Cracker,personagem,condicional,4,5,"No final do turno cria um soldado biscoito neste local.",,cracker.png
+vivi,Princesa Vivi,personagem,constante,3,3,"Constante: As cartas na sua mão custam 1 a menos. Sempre pode ser jogada em Alabasta.",,vivi.png|vivi-2.png|vivi-3.png
+shirahoshi,Princesa Shirahoshi,personagem,ao_revelar,4,3,"Ao Revelar: Adiciona um rei dos mares do seu lado do campo.",,shirahoshi.png|shirahoshi-2.png
+rebeca,Princesa Rebeca,personagem,ao_revelar,5,5,"Ao Revelar: Destrói todas as cartas com Poder menor que o dela neste campo.",,rebeca.png|rebeca-2.png
+hina,Vice-almirante Hina,personagem,ao_revelar,3,4,"Ao Revelar: A próxima carta que o oponente jogar neste local tem seu poder reduzido para 0.",,hina.png
+carrot,Carrot,personagem,condicional,2,2,"Recebe +2 de Poder toda vez que uma carta se move para este lugar.",,carrot.png|carrot-2.png
+mansherry,Princesa Mansherry,personagem,condicional,1,2,"Toda vez que uma carta sua for destruída ela retorna ao jogo com +2 de Poder.",,mansherry.png
+shu,Capitão Shu,personagem,ao_revelar,2,3,"Ao Revelar: Duas cartas aleatórias do oponente neste local recebem -2 de Poder.",,shu.png
+sentomaru,Sentomaru,personagem,ao_revelar,5,5,"Ao Revelar: Adiciona um Pacifista neste local.",,sentomaru.png
+sengoku,Sengoku,personagem,ao_revelar,5,7,"Ao Revelar: O oponente não pode jogar cartas aqui no próximo turno.",,sengoku.png
+ivankov,Emporio Ivankov,personagem,condicional,4,7,"Se for destruído todas suas outras cartas recebem +2 de Poder.",,ivankov.png
+katakuri,Katakuri,personagem,ao_revelar,3,4,"Ao Revelar: Duplica o Poder desta carta.",,katakuri.png
+vegapunk,Dr. Vegapunk,personagem,constante,4,2,"Constante: Você escolhe os alvos aleatórios das suas cartas.",,vegapunk.png
+moria,Gecko Moria,personagem,ao_revelar,6,2,"Ao Revelar: Remove -2 de Poder de cada outra carta do oponente aqui e recebe poder igual ao removido.",,moria.png
+cavendish,Cavendish,personagem,condicional,3,3,"No quinto turno recebe +4 de Poder.",,cavendish.png
+magellan,Magellan,personagem,condicional,5,1,"No final de cada turno remove -1 de Poder de todas as cartas aqui. Cartas com 0 ou menos de poder são destruídas.",,magellan.png
+rumble-ball,Rumble Ball,token,ao_revelar,0,0,"Ao Revelar: É devorada por Chopper que vira o Monster Point.",,rumble-ball.png
+monster-point,Monster Point,token,sem_habilidade,6,12,,"Luto para proteger meus amigos!",monster-point.png
+one-piece,One Piece,token,condicional,0,0,"Se esta carta estiver no mesmo local que Gol D. Roger, você recebe +10 de Poder nos outros locais.",,one-piece.png
+areia,Areia,token,sem_habilidade,1,0,,...,areia.png
+homem-peixe,Homem Peixe,token,sem_habilidade,2,2,,"Humanos são fracos e inferiores desde o nascimento!",homem-peixe.png
+pirata-bestial,Pirata Bestial,token,sem_habilidade,4,4,,Aaaegh!,pirata-bestial.png
+mini-buggy,Mini Buggy,token,sem_habilidade,1,-1,,"Vou acabar com você com toda pompa!",mini-buggy.png
+boneco,Boneco,token,sem_habilidade,1,1,,Vamos brincar?,boneco.png
+gigante,Gigante,token,sem_habilidade,4,8,,Por Elbaf!!!,gigante.png|gigante-2.png
+rei-dos-mares,Rei dos Mares,token,sem_habilidade,4,7,,Graaaah.,rei-dos-mares.png
+pacifista,Pacifista,token,sem_habilidade,5,5,,Beep boop baaaan!,pacifista.png
+soldado-biscoito,Soldado Biscoito,token,sem_habilidade,3,3,,ATACAAARR!!!!,soldado-biscoito.png
+wano,Wano,local,,,,"+3 de energia neste turno.",,wano.png
+thriller-bark,Thriller Bark,local,,,,"A primeira carta que você jogar aqui é destruída.",,thriller-bark.png
+arlong-park,Arlong Park,local,,,,"Efeitos Constantes não funcionam neste local.",,arlong-park.png
+enies-lobby,Enies Lobby,local,,,,"No final deste turno cada jogador descarta uma carta aleatória de sua mão.",,enies-lobby.png
+marineford,Marineford,local,,,,"No final do 3º turno coloca uma carta do deck de cada jogador neste local.",,marineford.png
+skypiea,Skypiea,local,,,,"As cartas custam 1 a menos.",,skypiea.png
+impel-down,Impel Down,local,,,,"Cartas neste local perdem -1 de Poder todo turno.",,impel-down.png
+baratie,Baratie,local,,,,"Cartas neste local recebem +1 de Poder.",,baratie.png
+loguetown,Loguetown,local,,,,"Os efeitos de Ao Revelar acontecem duas vezes neste local.",,loguetown.png
+onigashima,Onigashima,local,,,,"No final do 4º turno este local fica em ruínas e todas as cartas nele são destruídas.",,onigashima.png
+laugh-tale,Laugh Tale,local,,,,"Quem estiver vencendo neste local recebe +4 de Poder nos outros.",,laugh-tale.png
+calm-belt,Calm Belt,local,,,,"Cartas jogadas aqui tem seu Poder diminuído (ou aumentado) para 1.",,calm-belt.png
+dressrosa,Dressrosa,local,,,,"No final do 5º turno uma carta aleatória de cada jogador neste local se torna um boneco.",,dressrosa.png
+ilha-dos-homens-peixe,Ilha dos Homens-Peixe,local,,,,"Adiciona dois homens-peixe do lado de cada jogador.",,ilha-dos-homens-peixe.png
+punk-hazard,Punk Hazard,local,,,,"Todas as cartas neste local tem -2 de Poder.",,punk-hazard.png
+alabasta,Alabasta,local,,,,"Não é possível jogar cartas aqui após o 4º turno.",,alabasta.png
+little-garden,Little Garden,local,,,,"Adiciona um gigante com 8 de Poder para cada jogador.",,little-garden.png
+coliseu,Coliseu,local,,,,"Apenas uma carta de cada jogador pode estar neste local.",,coliseu.png
+amazon-lily,Amazon Lily,local,,,,"Cartas com 3 ou menos de custo jogadas aqui tem seu efeito anulado e seu poder alterado para 2.",,amazon-lily.png
+zou,Zou,local,,,,"Todo turno troca de lugar com outro terreno aleatório.",,zou.png
+ruinas,Ruínas,local,,,,,"Terreno destruído...",ruinas.png
