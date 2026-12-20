@@ -246,6 +246,15 @@ describe('Condicionais', () => {
     expect(p(s, a)).toBe(15)
   })
 
+  it('Mansherry: a carta volta com os bônus e reduções que tinha (F6)', () => {
+    let e = cena()
+    noCampo(e, 1, 'mansherry', 1)
+    const a = noCampo(e, 1, 'oars', 0)
+    ;[e] = joga(e, 0, 'usopp', 0)
+    ;[e] = joga(e, 0, 'akainu', 0)
+    expect(p(e, a)).toBe(13 - 3 + 2)
+  })
+
   it('Ivankov: destruído, suas outras cartas ganham +2', () => {
     const e = cena()
     noCampo(e, 1, 'ivankov', 0)

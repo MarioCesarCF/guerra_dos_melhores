@@ -2,7 +2,7 @@
 // Regras de cada carta: docs/regras.md, seção "Como ler cada carta".
 import { cartaDeJogo } from '../dados'
 import {
-  comprar, criar, criarNaMao, definir, descartar, destruir, embaralharNoDeck, moverAleatorio, paraMao,
+  colocar, comprar, criar, criarNaMao, definir, descartar, destruir, embaralharNoDeck, moverAleatorio, paraMao,
   somar, transformar, voltarAoCampo,
 } from '../efeitos'
 import {
@@ -10,6 +10,7 @@ import {
   poder, poderPermanente, temHabilidade, visiveis,
 } from '../nucleo'
 import type { CartaInst, Estado } from '../tipos'
+import { revelar } from '../resolucao'
 import { habilidade as registrada, registrar } from './registro'
 import type { Ctx } from './registro'
 
@@ -106,7 +107,7 @@ registrar('akainu', {
 
 registrar('yamato', {
   aoRevelar(ctx, c) {
-    const n = oponentesAqui(ctx.e, c).length
+    const n = noLocal(ctx.e, c.local!, outro(c.dono)).length // inclusive as não reveladas
     if (n) somar(ctx, c, n, c.cartaId)
   },
 })
@@ -222,7 +223,10 @@ registrar('marco', {
       const livres = locaisAtivos(ctx.e).filter((i) => podeEntrar(ctx.e, i, c.dono))
       const local = ctx.localAleatorio(c.dono, livres, c.cartaId)
       if (local === null) break
-      voltarAoCampo(ctx, o, local)
+      // Invocadas disparam o Ao Revelar.
+      o.saida = null
+      colocar(ctx, o, local, false)
+      revelar(ctx, o, { jogada: false })
     }
   },
 })

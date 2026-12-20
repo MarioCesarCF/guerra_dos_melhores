@@ -176,9 +176,8 @@ export function destruir(ctx: Ctx, c: CartaInst, opcoes: { forcar?: boolean } = 
   return true
 }
 
-/** Uma carta do descarte volta ao campo, revelada e com os modificadores zerados. */
+/** Uma carta do descarte volta ao campo, revelada, com os bônus e reduções que tinha. */
 export function voltarAoCampo(ctx: Ctx, c: CartaInst, local: number): void {
-  c.mods = []
   c.saida = null
   colocar(ctx, c, local, true)
   log(ctx, { t: 'criou', uid: c.uid })

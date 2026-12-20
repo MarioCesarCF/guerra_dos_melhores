@@ -244,6 +244,17 @@ describe('Ao Revelar: criar cartas', () => {
     expect(de(s, desc).zona).toBe('campo')
     expect(de(s, destr).zona).toBe('descarte')
   })
+
+  it('Marco: a invocada dispara o Ao Revelar (F3)', () => {
+    const e = cena()
+    const sanji = naMao(e, 0, 'sanji')
+    e.jogadores[0].mao = e.jogadores[0].mao.filter((u) => u !== sanji)
+    e.cartas[sanji] = { ...e.cartas[sanji]!, zona: 'descarte', saida: 'descartada' }
+    e.jogadores[0].descarte.push(sanji)
+    const [s, marco] = joga(e, 0, 'marco', 0)
+    const outroLocal = s.cartas[sanji]!.local !== s.cartas[marco]!.local
+    expect(p(s, marco)).toBe(outroLocal ? 4 : 3)
+  })
 })
 
 describe('Ao Revelar: mover, roubar e transformar', () => {
@@ -342,5 +353,17 @@ describe('Ao Revelar: mover, roubar e transformar', () => {
     const u = naMao(e, 1, 'alvida')
     expect(() => aplicar(e, { tipo: 'jogar', jogador: 1, uid: u, local: 0 })).toThrow('Sengoku')
     expect(() => aplicar(e, { tipo: 'jogar', jogador: 1, uid: u, local: 1 })).not.toThrow()
+  })
+})
+
+describe('Yamato (F5)', () => {
+  it('conta as cartas do oponente no local, inclusive as viradas', () => {
+    const e = cena()
+    noCampo(e, 1, 'alvida', 0)
+    const virada = noCampo(e, 1, 'alvida', 0)
+    e.cartas[virada]!.revelada = false
+    e.cartas[virada]!.oculta = true
+    const [s, y] = joga(e, 0, 'yamato', 0)
+    expect(p(s, y)).toBe(7)
   })
 })

@@ -162,18 +162,14 @@ poder" (Kuma, Jozu, Rayleigh) inclui só os negativos causados por cartas, ou ta
 - **E11. Nami:** a carta volta para a mão do jeito que estava (com bônus e reduções), só com +1 de
   custo.
 
-## F. Decisões provisórias do motor
-
-O texto das cartas não decide estes casos. Fiz como está abaixo para o motor funcionar; cada item é
-uma linha de código, fácil de trocar. Confirme ou corrija.
+## F. Decisões do motor (respondido)
 
 - **F1. Oden** ("duas cartas aleatórias suas"): não inclui o próprio Oden.
-- **F2. Magellan** ("todas as cartas aqui"): não inclui o próprio Magellan (senão ele, com Poder 1,
-  se destruiria no primeiro turno). Afeta os dois lados.
-- **F3. Marco:** as cartas invocadas voltam ao campo **sem** disparar o Ao Revelar.
+- **F2. Magellan** ("todas as cartas aqui"): não inclui o próprio Magellan. Afeta os dois lados.
+- **F3. Marco:** as cartas invocadas voltam ao campo **disparando** o Ao Revelar.
 - **F4. Thriller Bark:** a primeira carta é revelada (o Ao Revelar acontece) e depois é destruída.
-- **F5. Yamato:** conta só as cartas do oponente já reveladas no local.
-- **F6. Mansherry:** a carta volta sem os bônus e reduções que tinha, e ganha +2.
+- **F5. Yamato:** conta todas as cartas do oponente no local, inclusive as não reveladas.
+- **F6. Mansherry:** a carta volta **com** os bônus e reduções que tinha, e ganha +2.
 - **F7. Big Mom:** as cartas do local removido são destruídas mesmo com Bartolomeo ou Jozu.
 - **F8. Zou:** começa a trocar de lugar no turno seguinte ao que apareceu.
 - **F9. Sunny, Dragon e Law:** "mover" sempre leva para **outro** local com espaço; se não houver
@@ -182,5 +178,5 @@ uma linha de código, fácil de trocar. Confirme ou corrija.
   local (efeito da Mansherry).
 - **F11. Cavendish:** ganha +4 se estiver em campo no 5º turno ou for jogado nele; jogado no 6º ou no
   7º, não ganha.
-- **F12. Baby 5 e cartas do Smoker (E9):** a Baby 5 é Constante, mas por enquanto só sorteia entre
-  cartas reveladas; as viradas do Smoker não podem ser destruídas por ela.
+- **F12. Baby 5 e cartas do Smoker (E9):** a Baby 5 só sorteia entre cartas reveladas; as viradas do
+  Smoker não podem ser destruídas por ela.

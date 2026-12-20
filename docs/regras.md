@@ -124,5 +124,16 @@ oponente".
 | Cartas do Smoker | Viradas, ocupando espaço. Não sofrem Ao Revelar de cartas já reveladas, mas sofrem os Constantes do campo. |
 | "Jogar uma carta" | Só conta carta vinda da mão (Garp, Hina, Rob Lucci, Shiryu, Thriller Bark, Calm Belt, Amazon Lily). |
 | Nami | A carta volta para a mão do jeito que estava (bônus e reduções), com +1 de custo. |
+| Oden, Magellan | Não incluem a si mesmos ("suas cartas" / "cartas aqui"). O Magellan afeta os dois lados. |
+| Marco | As cartas invocadas disparam o Ao Revelar. |
+| Thriller Bark | A primeira carta é revelada (com Ao Revelar) e depois destruída. |
+| Yamato | Conta todas as cartas do oponente no local, inclusive as viradas. |
+| Mansherry | A carta volta com os bônus e reduções que tinha, e ganha +2. |
+| Big Mom | As cartas do local removido são destruídas mesmo com Bartolomeo ou Jozu. |
+| Zou | Começa a trocar no turno seguinte ao que apareceu. |
+| Mover (Sunny, Dragon, Law, Blueno) | Sempre para outro local com espaço; sem espaço, a carta fica. |
+| Brook com Mansherry | O Brook volta num local aleatório. |
+| Cavendish | +4 se estiver em campo no 5º turno ou for jogado nele. |
+| Baby 5 | Só sorteia entre cartas reveladas (as viradas do Smoker escapam). |
 
-Em aberto: o texto novo do Kuma (por enquanto vale o do CSV) e o bloco F de [`duvidas.md`](duvidas.md).
+Em aberto: o texto novo do Kuma (por enquanto vale o do CSV).
