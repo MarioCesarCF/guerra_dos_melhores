@@ -137,3 +137,35 @@ poder" (Kuma, Jozu, Rayleigh) inclui só os negativos causados por cartas, ou ta
   junto, quem estava embaixo do Zou passa a estar no outro local (e passa a sofrer o efeito dele)? Sim e sim
 - **D5. Kuma (B11):** qual é o texto novo? Até lá ele fica como está no CSV. Ainda não tenho, aceito sugestão.
 - **D6. Desistência (B8):** quem desiste perde a partida e isso conta no histórico como derrota? Sim
+
+## E. Combinações de cartas (para o motor)
+
+Aparecem quando duas regras se encontram. Enquanto não houver resposta, essas cartas ficam por último
+na Fase 1.
+
+- **E1. Brook ou Blueno com Mansherry:** se o Brook for destruído com a Mansherry em campo, os dois
+  efeitos acontecem (volta com o dobro e mais +2)? Em que ordem? O Blueno, que "se move em vez de ser
+  destruído", dispara a Mansherry?
+- **E2. Big Mom e "à direita":** se a Big Mom remover o local do meio, o Jinbe ou o Kid que estão no
+  local da esquerda passam a afetar o local da direita, que agora é o vizinho? E o Zou continua
+  trocando de lugar com os 2 locais que sobraram?
+- **E3. "Define o Poder" e bônus depois:** Pudding (vira 0), Calm Belt (vira 1), Hina (vira 0) e Amazon
+  Lily (vira 2). Se depois a carta ganhar +2 (Oden, Baratie, Jaguar), ela fica com 2, 3 ou 4? E os
+  efeitos Constantes que já existiam (Caesar −1, Baratie +1) continuam somando por cima?
+- **E4. Loguetown dobrando efeitos fortes:** a Big Mom em Loguetown remove 2 locais (sobra 1)? O Bon
+  Clay descarta 2 cartas e vira cópia de qual? O Roger embaralha 2 One Piece?
+- **E5. Teach e Arlong Park anulam Constantes:** isso inclui o Constante do Vegapunk, do Law e da
+  Robin que estejam ali? E o efeito do próprio Teach continua valendo (ele também é Constante)?
+- **E6. Magellan e cartas com Poder 0 ou menos:** Mini Buggy (−1), Areia (0), Rumble Ball e One Piece
+  (0) no local do Magellan são destruídos no fim do turno, inclusive no mesmo turno em que entraram?
+- **E7. Fujitora em cartas de custo 0:** Rumble Ball e One Piece viram 0/0; Alvida (0/3) vira 3 de
+  custo e 0 de Poder. É isso?
+- **E8. "Quem está vencendo" (prioridade de revelação):** é quem vence mais locais? Se empatar em
+  locais, vale a soma do Poder antes de sortear?
+- **E9. Cartas do Smoker:** ficam viradas para baixo no local (ocupam espaço e o oponente vê que tem
+  carta ali, mas não qual)? Elas recebem efeitos de outras cartas antes de serem reveladas?
+- **E10. O que é "jogar uma carta":** para Garp, Hina, Rob Lucci, Shiryu e Thriller Bark, conta só a
+  carta vinda da mão? Ou também as criadas (Areia, Mini Buggy, Soldado Biscoito) e as colocadas pela
+  Marineford?
+- **E11. Carta que volta para a mão (Nami):** perde todos os bônus e reduções e volta ao Poder base,
+  só com o +1 de custo?
