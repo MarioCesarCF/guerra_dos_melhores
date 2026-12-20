@@ -89,7 +89,7 @@ function pendentesPara(e: Estado, lado: Lado, local: number): number {
 /** Motivo pelo qual a jogada não pode ser feita, ou null se pode. */
 export function motivoInvalido(e: Estado, a: Acao): string | null {
   if (e.resultado) return 'a partida acabou'
-  if (e.aguardando) return 'aguardando uma escolha'
+  if (e.aguardando && a.tipo !== 'escolher' && a.tipo !== 'desistir') return 'aguardando uma escolha'
   if (a.tipo !== 'jogar' && a.tipo !== 'mover') return null
   const j = e.jogadores[a.jogador]
   if (j.confirmou) return 'você já confirmou o turno'
