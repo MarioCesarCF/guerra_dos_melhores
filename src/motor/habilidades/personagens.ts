@@ -146,8 +146,9 @@ registrar('big-mom', {
     const opcoes = locaisAtivos(ctx.e).filter((i) => i !== c.local)
     const alvo = ctx.localAleatorio(c.dono, opcoes, c.cartaId)
     if (alvo === null) return
-    for (const o of noLocal(ctx.e, alvo)) destruir(ctx, o, { forcar: true })
+    // Remove primeiro, para que nada (Brook, Mansherry) volte para este local.
     ctx.e.locais[alvo]!.removido = true
+    for (const o of noLocal(ctx.e, alvo)) destruir(ctx, o, { forcar: true })
     ctx.e.log.push({ t: 'localRemovido', local: alvo })
   },
 })

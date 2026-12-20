@@ -169,3 +169,29 @@ na Fase 1.
   Marineford?
 - **E11. Carta que volta para a mão (Nami):** perde todos os bônus e reduções e volta ao Poder base,
   só com o +1 de custo?
+
+## F. Decisões provisórias do motor
+
+O texto das cartas não decide estes casos. Fiz como está abaixo para o motor funcionar; cada item é
+uma linha de código, fácil de trocar. Confirme ou corrija.
+
+- **F1. Oden** ("duas cartas aleatórias suas"): não inclui o próprio Oden.
+- **F2. Magellan** ("todas as cartas aqui"): não inclui o próprio Magellan (senão ele, com Poder 1,
+  se destruiria no primeiro turno). Afeta os dois lados.
+- **F3. Marco:** as cartas invocadas voltam ao campo **sem** disparar o Ao Revelar.
+- **F4. Thriller Bark:** a primeira carta é revelada (o Ao Revelar acontece) e depois é destruída.
+- **F5. Yamato:** conta só as cartas do oponente já reveladas no local.
+- **F6. Mansherry:** a carta volta sem os bônus e reduções que tinha, e ganha +2.
+- **F7. Big Mom:** as cartas do local removido são destruídas mesmo com Bartolomeo ou Jozu.
+- **F8. Zou:** começa a trocar de lugar no turno seguinte ao que apareceu.
+- **F9. Sunny, Dragon e Law:** "mover" sempre leva para **outro** local com espaço; se não houver
+  espaço em nenhum, a carta fica.
+- **F10. Brook com Mansherry (E1):** por enquanto só o Brook volta (com o dobro); a Mansherry não age.
+- **F11. Prioridade (E8):** quem vence mais locais; empate em locais → maior soma de Poder; empate →
+  sorteio.
+- **F12. "Jogar" (E10):** só conta carta vinda da mão. As criadas e as colocadas pela Marineford não
+  contam para Garp, Hina, Rob Lucci, Shiryu, Thriller Bark, Calm Belt e Amazon Lily.
+- **F13. Define o Poder (E3):** "vira 0/1/2" substitui o Poder acumulado até ali; bônus permanentes
+  que vierem depois somam por cima, e os Constantes (Caesar, Baratie…) continuam valendo.
+- **F14. Cavendish:** ganha +4 se estiver em campo no 5º turno ou for jogado nele; jogado no 6º ou no
+  7º, não ganha.
