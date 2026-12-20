@@ -1,0 +1,2 @@
+// Habilidades dos locais.
+export {}
