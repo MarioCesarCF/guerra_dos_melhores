@@ -287,10 +287,11 @@ export function revelar(ctx: Ctx, c: CartaInst, op: { jogada: boolean; fimDeJogo
     }
   }
 
-  const h = habilidade(c.cartaId)
-  if (h?.aoRevelar && cartaDeJogo(c.cartaId).categoria === 'ao_revelar' && ativa(e, c)) {
-    const vezes = efeitoDoLocal(e, local, 'loguetown') ? 2 : 1
-    for (let i = 0; i < vezes && c.zona === 'campo'; i++) h.aoRevelar(ctx, c)
+  // Loguetown: duas vezes. A habilidade é buscada de novo porque o Bon Clay muda de carta na 1ª.
+  const vezes = efeitoDoLocal(e, local, 'loguetown') ? 2 : 1
+  for (let i = 0; i < vezes && c.zona === 'campo'; i++) {
+    const h = habilidade(c.cartaId)
+    if (h?.aoRevelar && cartaDeJogo(c.cartaId).categoria === 'ao_revelar' && ativa(e, c)) h.aoRevelar(ctx, c)
   }
 
   if (op.jogada && c.zona === 'campo' && efeitoDoLocal(e, c.local!, 'thriller-bark')) {

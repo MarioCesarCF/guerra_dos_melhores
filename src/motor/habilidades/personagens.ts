@@ -453,8 +453,10 @@ registrar('brook', {
     const livres = locaisAtivos(ctx.e).filter((i) => podeEntrar(ctx.e, i, c.dono))
     const local = ctx.localAleatorio(c.dono, livres, c.cartaId)
     if (local === null) return
+    // Com a Mansherry do dono em campo: +2 primeiro, depois dobra (o Blueno não dispara a Mansherry).
+    const mansherry = visiveis(ctx.e, undefined, c.dono).some((m) => m.cartaId === 'mansherry' && ativa(ctx.e, m))
     voltarAoCampo(ctx, c, local)
-    definir(ctx, c, poderAntes * 2, c.cartaId)
+    definir(ctx, c, (poderAntes + (mansherry ? 2 : 0)) * 2, c.cartaId)
   },
 })
 

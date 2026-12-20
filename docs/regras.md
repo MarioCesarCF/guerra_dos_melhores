@@ -109,4 +109,20 @@ oponente".
 | Amazon Lily | "Efeito anulado" inclui Ao Revelar e Constante. |
 | Zou | No começo de cada turno troca de posição com outro local aleatório. As cartas ficam onde estavam: as que estavam embaixo do Zou passam a estar no outro local e a sofrer o efeito dele. |
 
-Em aberto: o texto novo do Kuma (por enquanto vale o do CSV).
+### Combinações
+
+| Caso | Como funciona |
+|---|---|
+| Brook com Mansherry | O Brook recebe +2 da Mansherry e depois o Poder atual (com o +2) é dobrado. O Blueno não dispara a Mansherry. |
+| "À direita" depois da Big Mom | Jinbe e Kid afetam o local vizinho que sobrou; o Zou troca com o local que sobrou. |
+| Poder definido (Pudding, Calm Belt, Hina, Amazon Lily) | Vira o valor; bônus posteriores somam por cima e os Constantes continuam valendo. |
+| Loguetown | Todo Ao Revelar acontece 2 vezes (Big Mom remove 2 locais, Roger e Chopper embaralham 2 cartas). O Bon Clay descarta 1 carta e o Ao Revelar da cópia acontece 2 vezes. |
+| Teach e Arlong Park | Anulam todos os Constantes do local, inclusive Vegapunk, Law e Robin. O Teach não anula a si mesmo; a Arlong Park anula o Teach. |
+| Magellan | Destrói as cartas com Poder 0 ou menos no fim do turno, mesmo as que entraram nele. |
+| Fujitora em custo 0 | Rumble Ball e One Piece viram 0/0; Alvida vira 3 de custo e 0 de Poder. |
+| Prioridade de revelação | Quem vence mais locais; empate → soma do Poder; empate → sorteio. |
+| Cartas do Smoker | Viradas, ocupando espaço. Não sofrem Ao Revelar de cartas já reveladas, mas sofrem os Constantes do campo. |
+| "Jogar uma carta" | Só conta carta vinda da mão (Garp, Hina, Rob Lucci, Shiryu, Thriller Bark, Calm Belt, Amazon Lily). |
+| Nami | A carta volta para a mão do jeito que estava (bônus e reduções), com +1 de custo. |
+
+Em aberto: o texto novo do Kuma (por enquanto vale o do CSV) e o bloco F de [`duvidas.md`](duvidas.md).

@@ -69,12 +69,12 @@ export function descartar(ctx: Ctx, c: CartaInst): void {
   log(ctx, { t: 'descartou', uid: c.uid })
 }
 
+/** Volta para a mão do jeito que está (bônus e reduções ficam). */
 export function paraMao(ctx: Ctx, c: CartaInst): void {
   tirarDeZona(ctx, c)
   c.zona = 'mao'
   c.local = null
   c.revelada = false
-  c.mods = []
   ctx.e.jogadores[c.dono].mao.push(c.uid)
 }
 

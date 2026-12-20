@@ -70,11 +70,12 @@ export function locaisAtivos(e: Estado): number[] {
   return e.locais.map((_, i) => i).filter((i) => localAtivo(e, i))
 }
 
-/** Local imediatamente à direita na mesa (posição + 1), ou null. */
+/** Local vizinho à direita na mesa (pula locais removidos pela Big Mom), ou null. */
 export function localADireita(e: Estado, local: number): number | null {
   const pos = e.locais[local]!.posicao
-  const i = e.locais.findIndex((l) => l.posicao === pos + 1)
-  return i >= 0 && localAtivo(e, i) ? i : null
+  const vizinhos = locaisAtivos(e).filter((i) => e.locais[i]!.posicao > pos)
+  if (!vizinhos.length) return null
+  return vizinhos.reduce((a, b) => (e.locais[b]!.posicao < e.locais[a]!.posicao ? b : a))
 }
 
 export function capacidade(e: Estado, local: number): number {
@@ -119,7 +120,8 @@ export function ativa(e: Estado, c: CartaInst): boolean {
   const cat = cartaDeJogo(c.cartaId).categoria
   if (cat === 'sem_habilidade') return false
   if (cat === 'constante' && efeitoDoLocal(e, c.local, 'arlong-park')) return false
-  if (cat === 'ao_revelar' || cat === 'constante') {
+  // Teach anula Ao Revelar e Constantes do local, menos o dele; na Arlong Park o Teach não vale.
+  if ((cat === 'ao_revelar' || cat === 'constante') && !efeitoDoLocal(e, c.local, 'arlong-park')) {
     const teach = visiveis(e, c.local).some((t) => t.cartaId === 'teach' && t.uid !== c.uid && !t.anulada)
     if (teach) return false
   }

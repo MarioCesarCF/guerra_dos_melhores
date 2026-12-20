@@ -138,37 +138,29 @@ poder" (Kuma, Jozu, Rayleigh) inclui só os negativos causados por cartas, ou ta
 - **D5. Kuma (B11):** qual é o texto novo? Até lá ele fica como está no CSV. Ainda não tenho, aceito sugestão.
 - **D6. Desistência (B8):** quem desiste perde a partida e isso conta no histórico como derrota? Sim
 
-## E. Combinações de cartas (para o motor)
+## E. Combinações de cartas (respondido)
 
-Aparecem quando duas regras se encontram. Enquanto não houver resposta, essas cartas ficam por último
-na Fase 1.
-
-- **E1. Brook ou Blueno com Mansherry:** se o Brook for destruído com a Mansherry em campo, os dois
-  efeitos acontecem (volta com o dobro e mais +2)? Em que ordem? O Blueno, que "se move em vez de ser
-  destruído", dispara a Mansherry?
-- **E2. Big Mom e "à direita":** se a Big Mom remover o local do meio, o Jinbe ou o Kid que estão no
-  local da esquerda passam a afetar o local da direita, que agora é o vizinho? E o Zou continua
-  trocando de lugar com os 2 locais que sobraram?
-- **E3. "Define o Poder" e bônus depois:** Pudding (vira 0), Calm Belt (vira 1), Hina (vira 0) e Amazon
-  Lily (vira 2). Se depois a carta ganhar +2 (Oden, Baratie, Jaguar), ela fica com 2, 3 ou 4? E os
-  efeitos Constantes que já existiam (Caesar −1, Baratie +1) continuam somando por cima?
-- **E4. Loguetown dobrando efeitos fortes:** a Big Mom em Loguetown remove 2 locais (sobra 1)? O Bon
-  Clay descarta 2 cartas e vira cópia de qual? O Roger embaralha 2 One Piece?
-- **E5. Teach e Arlong Park anulam Constantes:** isso inclui o Constante do Vegapunk, do Law e da
-  Robin que estejam ali? E o efeito do próprio Teach continua valendo (ele também é Constante)?
-- **E6. Magellan e cartas com Poder 0 ou menos:** Mini Buggy (−1), Areia (0), Rumble Ball e One Piece
-  (0) no local do Magellan são destruídos no fim do turno, inclusive no mesmo turno em que entraram?
-- **E7. Fujitora em cartas de custo 0:** Rumble Ball e One Piece viram 0/0; Alvida (0/3) vira 3 de
-  custo e 0 de Poder. É isso?
-- **E8. "Quem está vencendo" (prioridade de revelação):** é quem vence mais locais? Se empatar em
-  locais, vale a soma do Poder antes de sortear?
-- **E9. Cartas do Smoker:** ficam viradas para baixo no local (ocupam espaço e o oponente vê que tem
-  carta ali, mas não qual)? Elas recebem efeitos de outras cartas antes de serem reveladas?
-- **E10. O que é "jogar uma carta":** para Garp, Hina, Rob Lucci, Shiryu e Thriller Bark, conta só a
-  carta vinda da mão? Ou também as criadas (Areia, Mini Buggy, Soldado Biscoito) e as colocadas pela
-  Marineford?
-- **E11. Carta que volta para a mão (Nami):** perde todos os bônus e reduções e volta ao Poder base,
-  só com o +1 de custo?
+- **E1. Brook ou Blueno com Mansherry:** o Brook recebe +2 da Mansherry e depois o Poder atual
+  (contando o +2) é dobrado. O Blueno, que se move em vez de ser destruído, não dispara a Mansherry.
+- **E2. Big Mom e "à direita":** Jinbe e Kid passam a afetar o local vizinho que ficou. O Zou troca
+  com o local que ficou.
+- **E3. "Define o Poder" e bônus depois:** a carta fica com o valor definido e os bônus posteriores
+  somam por cima; os Constantes que já existiam continuam valendo.
+- **E4. Loguetown:** a Big Mom remove 2 locais; o Roger embaralha 2 One Piece e o Chopper 2 Rumble
+  Balls. O Bon Clay descarta só uma carta, mas o Ao Revelar da carta copiada acontece 2 vezes.
+- **E5. Teach e Arlong Park:** anulam inclusive os Constantes de Vegapunk, Law e Robin. O Teach não
+  anula o próprio efeito; a Arlong Park anula o do Teach.
+- **E6. Magellan:** Mini Buggy, Areia, Rumble Ball e One Piece no local dele são destruídos no fim do
+  turno, inclusive no turno em que entraram.
+- **E7. Fujitora em custo 0:** sim (Rumble Ball e One Piece viram 0/0; Alvida vira 3 de custo e 0 de
+  Poder).
+- **E8. Prioridade:** quem vence mais locais; empate em locais → soma do Poder; empate → sorteio.
+- **E9. Cartas do Smoker:** viradas para baixo, ocupando espaço. Não sofrem Ao Revelar de cartas já
+  reveladas (não recebem o bônus do Oden nem são destruídas pelo Zoro), mas sofrem os Constantes do
+  campo.
+- **E10. "Jogar uma carta":** só a carta vinda da mão.
+- **E11. Nami:** a carta volta para a mão do jeito que estava (com bônus e reduções), só com +1 de
+  custo.
 
 ## F. Decisões provisórias do motor
 
@@ -186,12 +178,9 @@ uma linha de código, fácil de trocar. Confirme ou corrija.
 - **F8. Zou:** começa a trocar de lugar no turno seguinte ao que apareceu.
 - **F9. Sunny, Dragon e Law:** "mover" sempre leva para **outro** local com espaço; se não houver
   espaço em nenhum, a carta fica.
-- **F10. Brook com Mansherry (E1):** por enquanto só o Brook volta (com o dobro); a Mansherry não age.
-- **F11. Prioridade (E8):** quem vence mais locais; empate em locais → maior soma de Poder; empate →
-  sorteio.
-- **F12. "Jogar" (E10):** só conta carta vinda da mão. As criadas e as colocadas pela Marineford não
-  contam para Garp, Hina, Rob Lucci, Shiryu, Thriller Bark, Calm Belt e Amazon Lily.
-- **F13. Define o Poder (E3):** "vira 0/1/2" substitui o Poder acumulado até ali; bônus permanentes
-  que vierem depois somam por cima, e os Constantes (Caesar, Baratie…) continuam valendo.
-- **F14. Cavendish:** ganha +4 se estiver em campo no 5º turno ou for jogado nele; jogado no 6º ou no
+- **F10. Brook com Mansherry (E1):** o Brook volta num local aleatório (efeito dele), não no mesmo
+  local (efeito da Mansherry).
+- **F11. Cavendish:** ganha +4 se estiver em campo no 5º turno ou for jogado nele; jogado no 6º ou no
   7º, não ganha.
+- **F12. Baby 5 e cartas do Smoker (E9):** a Baby 5 é Constante, mas por enquanto só sorteia entre
+  cartas reveladas; as viradas do Smoker não podem ser destruídas por ela.
