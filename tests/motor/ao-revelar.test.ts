@@ -258,13 +258,26 @@ describe('Ao Revelar: criar cartas', () => {
 })
 
 describe('Ao Revelar: mover, roubar e transformar', () => {
-  it('Sunny move todas as suas cartas e dá +2', () => {
+  it('Sunny move as outras cartas suas do local (a Sunny fica) e elas ganham +2', () => {
     const e = cena()
     const a = noCampo(e, 0, 'alvida', 0)
+    const b = noCampo(e, 0, 'alvida', 0)
+    const fora = noCampo(e, 0, 'alvida', 1) // de outro local: não é afetada
     const [s, sunny] = joga(e, 0, 'sunny', 0)
     expect(de(s, a).local).not.toBe(0)
-    expect(de(s, sunny).local).not.toBe(0)
-    expect([p(s, a), p(s, sunny)]).toEqual([5, 6])
+    expect(de(s, b).local).not.toBe(0)
+    expect(de(s, sunny).local).toBe(0)
+    expect(p(s, sunny)).toBe(4)
+    expect([p(s, a), p(s, b), p(s, fora)]).toEqual([5, 5, 3])
+  })
+
+  it('Sunny: sem espaço em outro local a carta fica e não ganha +2', () => {
+    const e = cena()
+    const a = noCampo(e, 0, 'alvida', 0)
+    for (const l of [1, 2]) for (let i = 0; i < 4; i++) noCampo(e, 0, 'alvida', l)
+    const [s] = joga(e, 0, 'sunny', 0)
+    expect(de(s, a).local).toBe(0)
+    expect(p(s, a)).toBe(3)
   })
 
   it('Dragon move as cartas do oponente deste local para outros', () => {

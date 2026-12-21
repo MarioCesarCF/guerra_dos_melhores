@@ -120,9 +120,9 @@ registrar('chopper', {
 
 registrar('sunny', {
   aoRevelar(ctx, c) {
-    for (const o of visiveis(ctx.e, undefined, c.dono)) {
-      moverAleatorio(ctx, o, c.dono, c.cartaId)
-      somar(ctx, o, 2, c.cartaId)
+    // só as outras cartas do dono neste local (a Sunny fica); o +2 vale só para quem de fato se moveu
+    for (const o of visiveis(ctx.e, c.local!, c.dono).filter((x) => x.uid !== c.uid)) {
+      if (moverAleatorio(ctx, o, c.dono, c.cartaId)) somar(ctx, o, 2, c.cartaId)
     }
   },
 })

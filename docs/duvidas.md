@@ -174,6 +174,9 @@ poder" (Kuma, Jozu, Rayleigh) inclui só os negativos causados por cartas, ou ta
 - **F8. Zou:** começa a trocar de lugar no turno seguinte ao que apareceu.
 - **F9. Sunny, Dragon e Law:** "mover" sempre leva para **outro** local com espaço; se não houver
   espaço em nenhum, a carta fica.
+- **F13. Sunny (texto corrigido):** move só as **outras** cartas do dono que estão no local dela
+  (no máximo 3; a Sunny fica) para outros locais com espaço. Só as cartas que de fato mudaram de
+  local ganham +2; as que não tinham espaço para sair ficam sem bônus, e a Sunny não ganha.
 - **F10. Brook com Mansherry (E1):** o Brook volta num local aleatório (efeito dele), não no mesmo
   local (efeito da Mansherry).
 - **F11. Cavendish:** ganha +4 se estiver em campo no 5º turno ou for jogado nele; jogado no 6º ou no

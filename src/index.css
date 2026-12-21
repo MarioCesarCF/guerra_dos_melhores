@@ -100,9 +100,10 @@ small, .pequeno { opacity: 0.7; font-size: 0.75rem; }
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 1px 2px;
 }
 .carta.pendente { opacity: 0.6; outline: 2px dashed var(--ouro); }
-.carta.destaque { outline: 3px solid var(--ouro); animation: pulso 0.75s ease; z-index: 1; }
+.carta.destaque { outline: 3px solid var(--ouro); animation: virar 0.6s ease; z-index: 1; }
 .carta.selecionada { outline: 3px solid var(--ouro); transform: translateY(-8px); }
 .carta.grande { width: min(60vw, 240px); border-radius: 10px; }
+@keyframes virar { 0% { transform: rotateY(90deg) scale(1.1); } 100% { transform: rotateY(0) scale(1); } }
 @keyframes pulso { 0% { transform: scale(1); } 40% { transform: scale(1.18); } 100% { transform: scale(1); } }
 
 /* ---------- mão ---------- */
@@ -150,3 +151,5 @@ small, .pequeno { opacity: 0.7; font-size: 0.75rem; }
 .resultado .lidera { color: var(--ouro); font-weight: 700; }
 .resultado .soma td { font-weight: 800; }
 .fim .mesa { width: 100%; max-width: 420px; flex: none; }
+.titulo-revelacao { font-size: 1.3rem; font-weight: 800; color: var(--ouro); }
+.narracao { min-height: 4rem; }

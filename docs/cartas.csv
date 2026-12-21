@@ -16,7 +16,7 @@ jinbe,Jinbe,personagem,constante,4,5,"Constante: Suas cartas no local à direita
 bartolomeo,Bartolomeo,personagem,constante,2,4,"Constante: Suas cartas neste local não podem ser destruídas.",,bartolomeo.png
 yamato,Yamato,personagem,ao_revelar,4,5,"Ao Revelar: Recebe +1 de Poder por cada carta do oponente neste local.",,yamato.png
 chopper,Chopper,personagem,ao_revelar,2,2,"Ao Revelar: Embaralha uma Rumble Ball no deck.",,chopper.png
-sunny,Sunny,personagem,ao_revelar,2,4,"Ao Revelar: Move todas suas cartas para locais aleatórios e elas recebem +2 de Poder.",,sunny.png
+sunny,Sunny,personagem,ao_revelar,2,4,"Ao Revelar: Move suas outras cartas deste local para outros locais com espaço e elas recebem +2 de Poder.",,sunny.png
 ace,Portgas D. Ace,personagem,ao_revelar,2,3,"Ao Revelar: Compre uma carta e ela custa 2 a menos.",,ace.png
 crocodile,Crocodile,personagem,ao_revelar,3,5,"Ao Revelar: Preencha todos os espaços vazios neste local com Areia.",,crocodile.png
 law,Trafalgar D. Law,personagem,constante,1,3,"Constante: Após revelar, todas as cartas são movidas para locais aleatórios.",,law.png
