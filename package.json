@@ -5,14 +5,15 @@
   "type": "module",
   "scripts": {
     "cartas": "tsx scripts/cartas.ts",
-    "predev": "npm run cartas",
+    "predev": "npm run cartas && npm run imagens",
     "dev": "vite",
-    "prebuild": "npm run cartas",
+    "prebuild": "npm run cartas && npm run imagens",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "pretest": "npm run cartas",
     "test": "vitest run",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "imagens": "tsx scripts/imagens.ts"
   },
   "dependencies": {
     "react": "^19.3.1",
@@ -27,6 +28,7 @@
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.0",
+    "sharp": "^0.35.6",
     "tsx": "^4.23.16",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.76.0",

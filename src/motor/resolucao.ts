@@ -118,6 +118,19 @@ export function motivoInvalido(e: Estado, a: Acao): string | null {
 // ---------- ações ----------
 
 export function aplicar(estado: Estado, a: Acao): Estado {
+  return aplicarInterno(estado, a)
+}
+
+/**
+ * Igual a `aplicar`, mas devolve também um instantâneo do estado depois de cada passo executado
+ * (para a interface animar a revelação). O último quadro é o próprio estado final.
+ */
+export function aplicarComQuadros(estado: Estado, a: Acao): { estado: Estado; quadros: Estado[] } {
+  const quadros: Estado[] = []
+  return { estado: aplicarInterno(estado, a, quadros), quadros }
+}
+
+function aplicarInterno(estado: Estado, a: Acao, quadros?: Estado[]): Estado {
   const motivo = motivoInvalido(estado, a)
   if (motivo) throw new Error(motivo)
   const e = structuredClone(estado)
@@ -135,7 +148,7 @@ export function aplicar(estado: Estado, a: Acao): Estado {
       j.confirmou = true
       if (e.jogadores[outro(a.jogador)].confirmou) {
         e.fila = [{ tipo: 'revelarFila' }]
-        return executar(e)
+        return executar(e, quadros)
       }
       return e
     case 'escolher': {
@@ -146,7 +159,7 @@ export function aplicar(estado: Estado, a: Acao): Estado {
       if (a.uids.length < esc.min || a.uids.length > esc.max) throw new Error(`escolha de ${esc.min} a ${esc.max}`)
       e.respostas.push(a.uids)
       e.aguardando = null
-      return executar(e)
+      return executar(e, quadros)
     }
     case 'desistir':
       e.fila = []
@@ -158,7 +171,7 @@ export function aplicar(estado: Estado, a: Acao): Estado {
 
 // ---------- execução ----------
 
-function executar(e: Estado): Estado {
+function executar(e: Estado, quadros?: Estado[]): Estado {
   let atual = e
   while (atual.fila.length && !atual.resultado) {
     const rascunho = structuredClone(atual)
@@ -167,10 +180,12 @@ function executar(e: Estado): Estado {
       executarPasso(criarCtx(rascunho), passo)
       rascunho.respostas = []
       atual = rascunho
+      quadros?.push(rascunho)
     } catch (err) {
       if (!(err instanceof Pausa)) throw err
       const parado = structuredClone(atual)
       parado.aguardando = err.escolha
+      quadros?.push(parado)
       return parado
     }
   }

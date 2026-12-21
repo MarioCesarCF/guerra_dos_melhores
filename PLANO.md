@@ -235,12 +235,16 @@ conferindo antes a conta pessoal (`mc.fialho@hotmail.com` / `MarioCesarCF`).
 |---|---|---|
 | **0. Esqueleto** | Vite + React + TS, lint, Vitest, `vite-plugin-pwa`, Action de deploy, `npm run cartas` gerando o JSON | Abrir a URL no celular, instalar na tela inicial e ver "Guerra dos Melhores" com a contagem de cartas lida do CSV; CI verde |
 | **1. Motor** | Estado, turnos, energia, compra, revelação, vitória e desempates, todas as 107 habilidades, escolhas pausadas | `npm test` verde, com teste para cada regra de `regras.md` e para cada carta ✱; partida simulada inteira por seed, reproduzível; validador sem "habilidade sem implementação" |
-| **2. Partida local** | Mesa em retrato, mão, arrastar para o local, confirmar turno, troca de jogador com tela de privacidade, animação da revelação, detalhe da carta, fim de partida | Vocês jogam uma partida inteira no mesmo celular sem travar e com o resultado certo; funciona com o celular sem internet |
+| **2. Partida local** ✅ | Mesa em retrato, mão, arrastar para o local, confirmar turno, troca de jogador com tela de privacidade, animação da revelação, detalhe da carta, fim de partida | Vocês jogam uma partida inteira no mesmo celular sem travar e com o resultado certo; funciona com o celular sem internet |
 | **3. Online** | Projeto Firebase, entrar com apelido, criar sala/código, entrar, turnos simultâneos com host, escolhas remotas, desistência, reconexão, limpeza | Dois celulares em redes diferentes (um no 4G) jogam até o fim; bloquear a tela no meio e voltar continua a partida; a sala some ao terminar; Rules bloqueiam um terceiro aparelho |
 | **4. Imagens e cache** | Script `sharp`, giro dos locais, precache | Total ≤ 25 MB (esperado ~3 MB); segunda abertura no modo avião mostra todas as artes; Lighthouse PWA "instalável" |
 | **5. Decks** | Montar deck de 12 sem repetidas, filtros por custo/tipo, escolher verso e arte, salvar, escolher deck ao entrar na sala | Criar, editar, apagar e jogar com um deck salvo; deck inválido não pode ser usado |
 | **6. Histórico e eventos** | Registro de cada partida (inclusive desistência), perfil com V/D, eventos em pontos corridos ou mata-mata com ranking no cliente | Partidas aparecem no histórico de todos; um evento de teste com 4 jogadores calcula o ranking e a chave certos |
 | **7. Editor** | Formulário de carta, envio da arte, pré-visualização, exporta linha do CSV + imagem | Uma carta criada no editor, colada no CSV e commitada, aparece no jogo depois do deploy |
+
+**Fase 2 entregue.** Antecipado da Fase 4: `scripts/imagens.ts` (PNG → WebP, mesma resolução, com o
+giro dos locais; ~1,8 MB em `public/img`, gerado no `predev`/`prebuild`). Decks da partida local: sorteio
+de 12 personagens; os decks fixos entram em `src/dados/decks.ts` (`DECKS_FIXOS`).
 
 ## 8. Riscos
 
