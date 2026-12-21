@@ -2,7 +2,7 @@
 // Regras de cada carta: docs/regras.md, seção "Como ler cada carta".
 import { cartaDeJogo } from '../dados'
 import {
-  colocar, comprar, criar, criarNaMao, definir, descartar, destruir, embaralharNoDeck, moverAleatorio, paraMao,
+  colocar, comprar, criar, definir, descartar, destruir, embaralharNoDeck, moverAleatorio, paraMao,
   somar, transformar, voltarAoCampo,
 } from '../efeitos'
 import {
@@ -156,9 +156,16 @@ registrar('big-mom', {
 
 registrar('kuma', {
   aoRevelar(ctx, c) {
-    for (const o of visiveis(ctx.e, undefined, c.dono)) {
-      o.mods = o.mods.filter((m) => !(m.tipo === 'soma' && m.valor < 0))
+    // As mãos voltam ao deck; o oponente compra (mão − 1) e o dono do Kuma compra (mão + 1).
+    const lados = [c.dono, outro(c.dono)] as const
+    const tinha = lados.map((l) => ctx.e.jogadores[l].mao.length)
+    for (const l of lados) {
+      for (const uid of [...ctx.e.jogadores[l].mao]) embaralharNoDeck(ctx, inst(ctx.e, uid))
     }
+    const compras = [tinha[0]! + 1, Math.max(0, tinha[1]! - 1)]
+    lados.forEach((l, i) => {
+      for (let k = 0; k < compras[i]!; k++) if (!comprar(ctx, l)) break
+    })
   },
 })
 
@@ -175,8 +182,7 @@ registrar('kizaru', {
 
 registrar('arlong', {
   aoRevelar(ctx, c) {
-    criarNaMao(ctx, 'homem-peixe', outro(c.dono))
-    criarNaMao(ctx, 'homem-peixe', outro(c.dono))
+    for (let i = 0; i < 2; i++) embaralharNoDeck(ctx, novaCarta(ctx.e, 'homem-peixe', outro(c.dono), 'deck'))
   },
 })
 

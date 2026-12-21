@@ -181,10 +181,10 @@ describe('Ao Revelar: mão, deck e energia', () => {
     expect([...ids(e.jogadores[0].deck), ...ids(e.jogadores[0].mao)]).toContain('one-piece')
   })
 
-  it('Arlong põe 2 Homens Peixe na mão do oponente', () => {
+  it('Arlong embaralha 2 Homens Peixe no deck do oponente', () => {
     const e = cena()
     const [s] = joga(e, 0, 'arlong', 0)
-    const ids = s.jogadores[1].mao.map((u) => s.cartas[u]!.cartaId)
+    const ids = [...s.jogadores[1].deck, ...s.jogadores[1].mao].map((u) => s.cartas[u]!.cartaId)
     expect(ids.filter((i) => i === 'homem-peixe')).toHaveLength(2)
   })
 
@@ -340,13 +340,16 @@ describe('Ao Revelar: mover, roubar e transformar', () => {
     expect([de(s, a).zona, de(s, b).zona].filter((z) => z === 'descarte')).toHaveLength(1)
   })
 
-  it('Kuma remove as reduções das suas cartas', () => {
-    let e = cena()
-    const a = noCampo(e, 0, 'oars', 1)
-    ;[e] = joga(e, 1, 'usopp', 1)
-    expect(p(e, a)).toBe(10)
-    ;[e] = joga(e, 0, 'kuma', 0)
-    expect(p(e, a)).toBe(13)
+  it('Kuma: mãos voltam ao deck; oponente compra mão−1 e o dono compra mão+1', () => {
+    const e = cena()
+    for (let i = 0; i < 3; i++) naMao(e, 1, 'oars')
+    for (let i = 0; i < 2; i++) naMao(e, 0, 'oars')
+    const mao1 = e.jogadores[1].mao.length
+    const [s, kuma] = joga(e, 0, 'kuma', 0)
+    expect(de(s, kuma).zona).toBe('campo')
+    // mão − 1 pela Kuma, +1 da compra de fim de turno
+    expect(s.jogadores[1].mao.length).toBe(Math.max(0, mao1 - 1) + 1)
+    expect(s.jogadores[0].mao.length).toBeGreaterThan(0)
   })
 
   it('Hina: a próxima carta do oponente jogada aqui fica com Poder 0', () => {

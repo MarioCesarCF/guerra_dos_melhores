@@ -46,7 +46,7 @@ nas áreas disputadas.
 - **Destruída e descartada.** Destruída sai do campo; descartada sai da mão ou do deck. As duas vão
   para a mesma pilha de descarte.
 - **Poder negativo.** O Poder pode ficar negativo. As cartas que impedem redução de Poder (Jozu,
-  Rayleigh, Kuma) também impedem as reduções causadas por locais.
+  Rayleigh) também impedem as reduções causadas por locais.
 - **Atributos.** Toda carta mostra o custo de energia (canto superior esquerdo, círculo azul), o
   Poder (canto superior direito, círculo vermelho) e o texto da habilidade.
 
@@ -136,4 +136,4 @@ oponente".
 | Cavendish | +4 se estiver em campo no 5º turno ou for jogado nele. |
 | Baby 5 | Só sorteia entre cartas reveladas (as viradas do Smoker escapam). |
 
-Em aberto: o texto novo do Kuma (por enquanto vale o do CSV).
+Kuma: embaralha a mão de cada jogador no deck; o oponente compra (mão que tinha − 1) e o dono compra (mão que tinha + 1). Arlong: embaralha 2 Homens Peixe no deck do oponente.

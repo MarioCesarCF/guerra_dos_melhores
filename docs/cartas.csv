@@ -21,10 +21,10 @@ ace,Portgas D. Ace,personagem,ao_revelar,2,3,"Ao Revelar: Compre uma carta e ela
 crocodile,Crocodile,personagem,ao_revelar,3,5,"Ao Revelar: Preencha todos os espaços vazios neste local com Areia.",,crocodile.png
 law,Trafalgar D. Law,personagem,constante,1,3,"Constante: Após revelar, todas as cartas são movidas para locais aleatórios.",,law.png
 big-mom,Big Mom,personagem,ao_revelar,4,6,"Ao Revelar: Destrói um dos outros locais (aleatoriamente).",,big-mom.png
-kuma,Bartholomew Kuma,personagem,ao_revelar,5,7,"Ao Revelar: Remove todos os redutores de poder às suas cartas provocados por cartas.",,kuma.png
+kuma,Bartholomew Kuma,personagem,ao_revelar,5,7,"Ao Revelar: Embaralha as cartas da mão de cada jogador no deck; depois o oponente compra a quantidade que tinha na mão -1 e você compra a quantidade que tinha +1.",,kuma.png
 kizaru,Almirante Kizaru,personagem,ao_revelar,4,4,"Ao Revelar: Descarta a carta do topo do deck do oponente e recebe Poder igual ao dela.",,kizaru.png
 caesar,Caesar Clown,personagem,constante,2,5,"Constante: Todas as outras cartas neste local tem -1 de Poder.",,caesar.png
-arlong,Arlong,personagem,ao_revelar,2,4,"Ao Revelar: Adiciona 2 Homens Peixe à mão do seu oponente.",,arlong.png
+arlong,Arlong,personagem,ao_revelar,2,4,"Ao Revelar: Embaralha 2 Homens Peixe no deck do seu oponente.",,arlong.png
 shanks,"Shanks, o Ruivo",personagem,constante,4,0,"Constante: Todas as cartas do oponente tem -1 de Poder.",,shanks.png
 teach,Marshall D. Teach,personagem,constante,4,6,"Constante: Habilidades Ao Revelar e Constante não funcionam neste local.",,teach.png
 kaido,Kaido,personagem,ao_revelar,5,6,"Ao Revelar: Adiciona um Pirata Bestial aos outros locais.",,kaido.png
