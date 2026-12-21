@@ -17,7 +17,8 @@ mkdirSync(destino, { recursive: true })
 let feitas = 0
 for (const arq of readdirSync(origem).filter((f) => f.endsWith('.png'))) {
   const saida = join(destino, `${basename(arq, '.png')}.webp`)
-  if (existsSync(saida) && statSync(saida).mtimeMs > statSync(join(origem, arq)).mtimeMs) continue
+  const fonte = Math.max(statSync(join(origem, arq)).mtimeMs, statSync('docs/artes.csv').mtimeMs)
+  if (existsSync(saida) && statSync(saida).mtimeMs > fonte) continue
   const rot = rotacoes.get(arq) ?? 0
   let img = sharp(join(origem, arq))
   if (rot) img = img.rotate(rot)
