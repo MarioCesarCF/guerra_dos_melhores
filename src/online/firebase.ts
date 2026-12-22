@@ -1,7 +1,7 @@
 // Conexão com o Firebase. Só o online importa este arquivo, e sob demanda: o modo local não o baixa.
 import { initializeApp } from 'firebase/app'
 import {
-  browserLocalPersistence, connectAuthEmulator, indexedDBLocalPersistence, initializeAuth, signInAnonymously,
+  browserLocalPersistence, connectAuthEmulator, indexedDBLocalPersistence, initializeAuth, signInAnonymously, signOut,
 } from 'firebase/auth'
 import { connectDatabaseEmulator, getDatabase } from 'firebase/database'
 import type { Database } from 'firebase/database'
@@ -40,6 +40,14 @@ export async function conectar(): Promise<Conexao> {
   servicos ??= iniciar()
   const { auth, db } = servicos
   await auth.authStateReady()
+  if (auth.currentUser) {
+    try {
+      await auth.currentUser.getIdToken(true)
+    } catch (err) {
+      if ((err as { code?: string }).code === 'auth/network-request-failed') throw err
+      await signOut(auth) // o login salvo não existe mais no Firebase: entra como novo
+    }
+  }
   const usuario = auth.currentUser ?? (await signInAnonymously(auth)).user
   return { db, uid: usuario.uid }
 }
