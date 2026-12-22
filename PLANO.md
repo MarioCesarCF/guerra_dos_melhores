@@ -244,10 +244,11 @@ conferindo antes a conta pessoal (`mc.fialho@hotmail.com` / `MarioCesarCF`).
 giro dos locais; ~1,8 MB em `public/img`, gerado no `predev`/`prebuild`). Decks da partida local: sorteio
 de 12 personagens; os decks fixos entram em `src/dados/decks.ts` (`DECKS_FIXOS`).
 
-**Fase 3 implementada** (2026-12-22), falta validar com dois celulares em redes diferentes. Detalhes e
-divergências em `planos/fase-3-online.md`.
+**Fase 3 entregue** (2026-12-22), testada pela família em dois celulares. Detalhes e divergências em
+`planos/fase-3-online.md`. Ajustes depois do teste: local oculto não abre mais ao toque, pontuação de
+cada jogador do seu lado no online e lista das cartas do deck com onde cada uma está.
 
-**Fase 3.5, limites.** A animação e o som só reagem aos eventos que o motor já emite; nenhuma regra muda.
+**Fase 3.5, limites.** Plano em `planos/fase-3.5-animacoes-sons.md`. A animação e o som só reagem aos eventos que o motor já emite; nenhuma regra muda.
 Sons de licença livre ou gerados por código (o repositório é público: nada de áudio do anime), leves e
 no precache. O celular só libera áudio depois do primeiro toque.
 

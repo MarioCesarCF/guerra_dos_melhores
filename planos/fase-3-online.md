@@ -1,6 +1,6 @@
 # fase-3-online — Partida online por código de sala
 
-**Estado:** `implementado` · 2026-12-22
+**Estado:** `verificado` · 2026-12-22 (dois celulares, pela família)
 
 ## Pedido
 
