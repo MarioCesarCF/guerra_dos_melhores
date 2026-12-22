@@ -31,3 +31,10 @@ export function motivoDeckInvalido(cartas: string[]): string | null {
   const ruim = cartas.find((id) => !validos.has(id))
   return ruim ? `${ruim} não pode entrar no deck` : null
 }
+
+/** Deck fixo (índice em `DECKS_FIXOS`) ou sorteado pela seed. */
+export type EscolhaDeck = { fixo: number | null; seed: number }
+
+export const novaSeed = () => (Math.random() * 2 ** 31) | 0
+export const deckSorteado = (): EscolhaDeck => ({ fixo: null, seed: novaSeed() })
+export const cartasDo = (d: EscolhaDeck): string[] => (d.fixo === null ? sortearDeck(d.seed) : DECKS_FIXOS[d.fixo]!.cartas)

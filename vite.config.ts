@@ -1,12 +1,16 @@
-import { defineConfig } from 'vite'
+import { configDefaults, defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
+import { versaoMotor } from './scripts/versao-motor.ts'
 
 // GitHub Pages serve o app em https://<usuario>.github.io/guerra_dos_melhores/
 const base = '/guerra_dos_melhores/'
 
 export default defineConfig({
   base,
+  define: { __VERSAO_MOTOR__: JSON.stringify(versaoMotor()) },
+  // os testes das Security Rules precisam do emulador do Firebase e rodam à parte
+  test: { exclude: [...configDefaults.exclude, 'tests/regras/**'] },
   plugins: [
     react(),
     VitePWA({

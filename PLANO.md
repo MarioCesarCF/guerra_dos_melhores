@@ -20,7 +20,8 @@ Números de hoje: 74 personagens (o pool do deck), 12 tokens, 21 locais (20 sort
 | Imagens | Script Node com `sharp` | PNG → WebP, giro dos locais |
 | Deploy | GitHub Actions → GitHub Pages, repositório público (decidido) | Gratuito, deploy a cada push na `main`; troca para Cloudflare Pages fica fácil |
 
-Sem Cloud Functions: toda a lógica roda no cliente. O host executa o motor.
+Sem Cloud Functions: toda a lógica roda no cliente. No online, os dois celulares executam o motor com as
+mesmas ações (decidido em `planos/fase-3-online.md`, Q1; antes era só o host).
 
 ## 2. Estrutura do repositório
 
@@ -81,7 +82,7 @@ Locais usam os mesmos ganchos.
 **Escolhas.** Quando uma habilidade precisa de decisão do jogador (Sabo; qualquer alvo aleatório com
 Vegapunk em campo), o motor devolve o estado com `aguardando = {jogador, tipo, opcoes}` e para. A ação
 `escolher` retoma. No modo local, a tela passa o celular; online, o jogador da escolha grava a
-resposta e o host continua.
+resposta e os dois celulares continuam.
 
 **Eventos para animação.** Cada passo gera eventos (`revelou`, `moveu`, `destruiu`, `poder+3`…) que a
 UI usa para animar em sequência, sem reprocessar regras.
@@ -187,29 +188,25 @@ type Estado = {
 **Firebase Realtime Database**
 
 ```
-salas/{codigo}
-  criadaEm, hostUid, convidadoUid, apelidos/{uid}, decks/{uid}, status
-  estado        snapshot completo, gravado só pelo host
-  versao        incrementa a cada gravação (o convidado ignora versões antigas)
-  jogadas/{uid}/{turno}  { acoes[], confirmado }
-  escolha/{uid}          resposta quando `estado.aguardando` é dele
+indice/{codigo}  criadaEm (para a limpeza)
+salas/{codigo}   jogadores, presença e, por partida: seed, decks e ações de cada passo
+                 (detalhe em planos/fase-3-online.md)
 jogadores/{apelidoId}    { apelido, criadoEm }       lista da família
 partidas/{id}            { data, jogadores, decks, vencedor, motivo: normal|desistencia, placarLocais }
 eventos/{id}             { nome, inicio, fim, formato: pontos-corridos|mata-mata, participantes, partidas[] }
 ```
 
-- **Security Rules:** `salas/{codigo}` só pode ser lida e escrita por `hostUid` ou `convidadoUid`.
-  O convidado só pode se gravar se `convidadoUid` estiver vazio. `estado` só pelo host. Qualquer
-  autenticado pode apagar uma sala com `criadaEm` mais antigo que 24 h (limpeza sem servidor).
-  `partidas` e `eventos`: leitura para autenticados, escrita só de registros novos.
-- **Código de sala:** 6 caracteres de `ABCDEFGHJKMNPQRSTUVWXYZ23456789` (sem 0/O, 1/I/L), gerado com
-  checagem de colisão em transação.
-- **Informação oculta:** o snapshot tem as duas mãos (o host precisa delas). A UI nunca mostra o que
-  não deve; não é à prova de trapaça, como o briefing aceita.
-- **Reconexão:** `uid` anônimo persiste no aparelho; o código da sala fica em localStorage; ao abrir,
-  o app volta para a sala se ela ainda existir. Se o host cair, a partida espera ele voltar (o
-  convidado vê "aguardando o anfitrião").
-- **Identidade:** o jogador escolhe o apelido numa lista (`jogadores`) ou cria um. O histórico usa o
+- **Security Rules:** só os dois participantes leem a sala, e cada um grava só o que é seu. Qualquer
+  autenticado pode apagar uma sala com mais de 24 h (limpeza sem servidor). `partidas` e `eventos`:
+  leitura para autenticados, escrita só de registros novos.
+- **Código de sala:** 6 caracteres de `ABCDEFGHJKMNPQRSTUVWXYZ23456789` (sem 0/O, 1/I/L), gerado de
+  novo se o código já estiver em uso.
+- **Informação oculta:** a seed e os decks permitem calcular as duas mãos. A UI nunca mostra o que não
+  deve; não é à prova de trapaça, como o briefing aceita.
+- **Reconexão:** `uid` anônimo persiste no aparelho; o código da sala fica em localStorage; ao abrir, o
+  app volta para a sala e refaz as ações. Se alguém ficar 5 min fora, o outro pode encerrar sem
+  resultado.
+- **Identidade:** na Fase 3, apelido livre salvo no aparelho. Na Fase 6, o jogador escolhe o apelido numa lista (`jogadores`) ou cria um. O histórico usa o
   apelido, não o uid, porque o uid muda de celular.
 
 **Decks:** localStorage, `{ nome, cartas: id[12], verso, artes: {cartaId: imagem} }`.
@@ -236,7 +233,8 @@ conferindo antes a conta pessoal (`mc.fialho@hotmail.com` / `MarioCesarCF`).
 | **0. Esqueleto** | Vite + React + TS, lint, Vitest, `vite-plugin-pwa`, Action de deploy, `npm run cartas` gerando o JSON | Abrir a URL no celular, instalar na tela inicial e ver "Guerra dos Melhores" com a contagem de cartas lida do CSV; CI verde |
 | **1. Motor** | Estado, turnos, energia, compra, revelação, vitória e desempates, todas as 107 habilidades, escolhas pausadas | `npm test` verde, com teste para cada regra de `regras.md` e para cada carta ✱; partida simulada inteira por seed, reproduzível; validador sem "habilidade sem implementação" |
 | **2. Partida local** ✅ | Mesa em retrato, mão, arrastar para o local, confirmar turno, troca de jogador com tela de privacidade, animação da revelação, detalhe da carta, fim de partida | Vocês jogam uma partida inteira no mesmo celular sem travar e com o resultado certo; funciona com o celular sem internet |
-| **3. Online** | Projeto Firebase, entrar com apelido, criar sala/código, entrar, turnos simultâneos com host, escolhas remotas, desistência, reconexão, limpeza | Dois celulares em redes diferentes (um no 4G) jogam até o fim; bloquear a tela no meio e voltar continua a partida; a sala some ao terminar; Rules bloqueiam um terceiro aparelho |
+| **3. Online** | Projeto Firebase, entrar com apelido, criar sala/código, entrar, turnos simultâneos, escolhas remotas, desistência, reconexão, revanche, convite por link, limpeza | Dois celulares em redes diferentes (um no 4G) jogam até o fim; bloquear a tela no meio e voltar continua a partida; a sala some quando os dois saem; Rules bloqueiam um terceiro aparelho |
+| **3.5. Animações e sons** | Animação própria por evento do motor (carta desliza ao mover, some ao ser destruída, Poder salta ao mudar, local vira ao aparecer, comemoração no fim); sons de jogar, revelar, destruir, Poder, vitória e derrota; botão de mudo | Cada tipo de evento visível tem animação reconhecível, no modo local e no online; o mudo fica salvo no aparelho; "reduzir movimento" do celular é respeitado; sons funcionam sem internet; "Pular" continua funcionando |
 | **4. Imagens e cache** | Script `sharp`, giro dos locais, precache | Total ≤ 25 MB (esperado ~3 MB); segunda abertura no modo avião mostra todas as artes; Lighthouse PWA "instalável" |
 | **5. Decks** | Montar deck de 12 sem repetidas, filtros por custo/tipo, escolher verso e arte, salvar, escolher deck ao entrar na sala | Criar, editar, apagar e jogar com um deck salvo; deck inválido não pode ser usado |
 | **6. Histórico e eventos** | Registro de cada partida (inclusive desistência), perfil com V/D, eventos em pontos corridos ou mata-mata com ranking no cliente | Partidas aparecem no histórico de todos; um evento de teste com 4 jogadores calcula o ranking e a chave certos |
@@ -246,15 +244,23 @@ conferindo antes a conta pessoal (`mc.fialho@hotmail.com` / `MarioCesarCF`).
 giro dos locais; ~1,8 MB em `public/img`, gerado no `predev`/`prebuild`). Decks da partida local: sorteio
 de 12 personagens; os decks fixos entram em `src/dados/decks.ts` (`DECKS_FIXOS`).
 
+**Fase 3 implementada** (2026-12-22), falta validar com dois celulares em redes diferentes. Detalhes e
+divergências em `planos/fase-3-online.md`.
+
+**Fase 3.5, limites.** A animação e o som só reagem aos eventos que o motor já emite; nenhuma regra muda.
+Sons de licença livre ou gerados por código (o repositório é público: nada de áudio do anime), leves e
+no precache. O celular só libera áudio depois do primeiro toque.
+
 ## 8. Riscos
 
 | Risco | Impacto | Mitigação |
 |---|---|---|
 | Interações entre cartas sem regra escrita (§4) | Motor decide algo que a família não reconhece | Lista no `duvidas.md` antes de codar cada caso; teste com o nome da regra |
 | Ordem de efeitos (Constante × Ao Revelar × local) | Bugs sutis e difíceis de reproduzir | Poder recalculado, motor determinístico, teste por seed, log de eventos visível num modo depuração |
-| Host cai no meio da partida | Partida trava | Estado completo salvo no RTDB a cada passo; host reabre e continua; aviso ao convidado |
-| Escolhas pausadas online (Vegapunk, Sabo) | Fluxo travado ou duplicado | Uma única `aguardando` no estado, com versão; timeout opcional com escolha aleatória |
-| Cotas do plano Spark (100 conexões simultâneas, 1 GB, 10 GB/mês) | Nenhum para ~10 jogadores | Snapshot pequeno (ids, sem textos); limpeza de salas |
+| Celular cai no meio da partida | Partida trava | Seed e ações salvas no banco; ao voltar, o app refaz a partida; após 5 min fora, o outro pode encerrar |
+| Versões diferentes do app nos dois celulares | Resultados diferentes | Hash do motor e das cartas conferido ao entrar e ao retomar |
+| Escolhas pausadas online (Vegapunk, Sabo) | Fluxo travado ou duplicado | Uma única `aguardando` no estado; cada resposta é gravada uma só vez no seu passo |
+| Cotas do plano Spark (100 conexões simultâneas, 1 GB, 10 GB/mês) | Nenhum para ~10 jogadores | Só seed, decks e ações; limpeza de salas |
 | Artes em baixa resolução | Detalhe da carta borrado | Exibir no tamanho certo; trocar arquivos em `artes-id/` sem mudar código |
 | Direitos das artes de One Piece num repositório público (decidido) | Pedido de remoção ou conteúdo visível a estranhos | Uso familiar, sem fins comerciais; se houver problema, migrar para repositório privado + Cloudflare Pages sem mudar o código |
 | Arrastar no celular conflitando com rolagem | Jogar carta errada | Pointer Events com limiar e `touch-action: none` só na mão; toque-para-selecionar como alternativa |

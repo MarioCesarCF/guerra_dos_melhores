@@ -44,8 +44,9 @@ function partidaAleatoria(seed: number): Estado {
 }
 
 describe('partidas simuladas', () => {
-  it('300 partidas aleatórias com todas as cartas terminam sem erro', () => {
-    for (let seed = 1; seed <= 300; seed++) {
+  // 300 partidas em blocos, para nenhum encostar no tempo limite em máquina ocupada
+  it.each([1, 51, 101, 151, 201, 251])('50 partidas aleatórias a partir da seed %i terminam sem erro', (primeira) => {
+    for (let seed = primeira; seed < primeira + 50; seed++) {
       const e = partidaAleatoria(seed)
       expect(e.resultado, `seed ${seed}`).not.toBeNull()
       expect(e.turno).toBeGreaterThanOrEqual(6)
