@@ -153,3 +153,24 @@ small, .pequeno { opacity: 0.7; font-size: 0.75rem; }
 .fim .mesa { width: 100%; max-width: 420px; flex: none; }
 .titulo-revelacao { font-size: 1.3rem; font-weight: 800; color: var(--ouro); }
 .narracao { min-height: 4rem; }
+
+/* ---------- online ---------- */
+.divisor { margin: 0.5rem 0 0; font-size: 1rem; opacity: 0.8; }
+.online { height: 100%; display: flex; flex-direction: column; }
+.online .tela { flex: 1; min-height: 0; overflow-y: auto; }
+.faixa-conexao {
+  background: #92400e; padding: calc(env(safe-area-inset-top) + 6px) 10px 6px; font-size: 0.85rem; text-align: center;
+  display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; justify-content: center;
+}
+.faixa-conexao.erro { background: var(--vermelho); }
+p.erro { background: var(--vermelho); border-radius: 10px; padding: 0.6rem 1rem; margin: 0; max-width: 420px; }
+.espera { min-height: 44px; display: grid; place-items: center; font-weight: 700; color: var(--ouro); text-align: center; }
+.situacao { color: var(--ouro); opacity: 1; }
+.lobby { justify-content: center; }
+.lobby p { margin: 0; }
+.codigo { font-size: clamp(2.6rem, 14vw, 4rem); font-weight: 800; letter-spacing: 0.12em; margin-right: -0.12em; user-select: text; }
+.config input.codigo-campo { text-align: center; font-size: 1.4rem; font-weight: 700; letter-spacing: 0.15em; }
+.link { user-select: text; word-break: break-all; font-size: 0.85rem; }
+.pulsando { animation: esperar 1.8s ease-in-out infinite; }
+@keyframes esperar { 50% { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) { .pulsando { animation: none; } }

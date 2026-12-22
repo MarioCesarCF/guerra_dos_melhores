@@ -1,4 +1,6 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
+import { lerSalaSalva } from './online/armazenamento'
+import { codigoDoLink } from './online/codigo'
 import { Menu } from './ui/Menu'
 import { Partida } from './ui/Partida'
 import { apagar, ler, salvar } from './ui/persistencia'
@@ -6,7 +8,29 @@ import { novaSessao } from './ui/sessao'
 import type { Configuracao, Sessao } from './ui/sessao'
 import { sortearDeck } from './dados/decks'
 
+const Online = lazy(() =>
+  import('./ui/online/Online').catch(() => ({
+    default: ({ onInicio }: { onInicio: () => void }) => (
+      <main className="privacidade">
+        <h1>Não foi possível abrir</h1>
+        <p>Confira a internet, feche o app e abra de novo.</p>
+        <button onClick={onInicio}>Voltar</button>
+      </main>
+    ),
+  })),
+)
+
+/** Código do link de convite. Some do endereço para não valer de novo ao recarregar. */
+function lerConvite(): string | null {
+  const codigo = codigoDoLink(location.href)
+  if (location.search) history.replaceState(null, '', location.pathname)
+  return codigo
+}
+const CONVITE = lerConvite()
+
 export function App() {
+  const [convite, setConvite] = useState(CONVITE)
+  const [online, setOnline] = useState(!!CONVITE)
   const [salva, setSalva] = useState<Sessao | null>(() => ler())
   const [sessao, setSessao] = useState<Sessao | null>(null)
   const [ultima, setUltima] = useState<Configuracao | null>(null)
@@ -27,6 +51,19 @@ export function App() {
     setSalva(ler())
   }
 
+  if (online) {
+    return (
+      <Suspense fallback={<main className="privacidade"><h1>Abrindo…</h1></main>}>
+        <Online
+          convite={convite}
+          onInicio={() => {
+            setConvite(null)
+            setOnline(false)
+          }}
+        />
+      </Suspense>
+    )
+  }
   if (sessao) {
     return (
       <Partida
@@ -43,6 +80,8 @@ export function App() {
   }
   return (
     <Menu
+      sala={lerSalaSalva()?.codigo ?? null}
+      onOnline={() => setOnline(true)}
       podeContinuar={!!salva}
       onContinuar={() => salva && setSessao(salva)}
       onIniciar={(c) => {
