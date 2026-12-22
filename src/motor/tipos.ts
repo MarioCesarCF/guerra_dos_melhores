@@ -99,6 +99,8 @@ export type Motivo = 'normal' | 'desistencia'
 export type Resultado = { vencedor: Lado | null; motivo: Motivo; totais: [number, number][] }
 
 export type Estado = {
+  /** como cada deck começou (a carta pode ter se transformado ou mudado de dono depois) */
+  deckInicial: [{ uid: string; cartaId: string }[], { uid: string; cartaId: string }[]]
   seed: number
   rng: number
   turno: number

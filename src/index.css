@@ -174,3 +174,20 @@ p.erro { background: var(--vermelho); border-radius: 10px; padding: 0.6rem 1rem;
 .pulsando { animation: esperar 1.8s ease-in-out infinite; }
 @keyframes esperar { 50% { opacity: 0.45; } }
 @media (prefers-reduced-motion: reduce) { .pulsando { animation: none; } }
+
+/* ---------- pontuação de cada lado (online) e lista do deck ---------- */
+.centro { display: flex; flex-direction: column; gap: 2px; }
+.placar.um { justify-content: center; font-size: 1.05rem; line-height: 1.2; }
+.ver-deck { font-size: 0.75rem; padding: 0 10px; min-height: 36px; border-radius: 999px; }
+.painel-deck { align-items: stretch; }
+.painel-deck h3 { margin: 0.4rem 0 0; font-size: 0.9rem; }
+.painel-deck > button { position: sticky; bottom: 0; }
+.lista-deck { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; text-align: left; }
+.lista-deck li { display: grid; grid-template-columns: 30px 1fr auto; gap: 8px; align-items: center; font-size: 0.85rem; }
+.lista-deck img { width: 30px; height: 40px; object-fit: cover; border-radius: 4px; }
+.lista-deck .perdida img { filter: grayscale(1); opacity: 0.6; }
+.onde { font-size: 0.72rem; border-radius: 999px; padding: 3px 9px; background: #475569; }
+.onde.em-mao { background: var(--azul); }
+.onde.em-campo { background: #15803d; }
+.onde.em-cemiterio { background: #7f1d1d; }
+.onde.em-fora { background: #000; }

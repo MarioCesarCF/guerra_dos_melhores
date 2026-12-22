@@ -58,6 +58,7 @@ export type NovaPartida = {
 
 export function criarPartida(p: NovaPartida): Estado {
   const e: Estado = {
+    deckInicial: [[], []],
     seed: p.seed, rng: p.seed | 0, turno: 0, turnoFinal: 6, prioridade: 0, proximoUid: 1, proximaOrdem: 1,
     jogadores: [0, 1].map(() => ({ deck: [], mao: [], descarte: [], energia: 0, confirmou: false, jogadas: [] })) as unknown as Estado['jogadores'],
     cartas: {}, locais: [], efeitos: [], fila: [], aguardando: null, respostas: [], resultado: null, log: [],
@@ -65,6 +66,7 @@ export function criarPartida(p: NovaPartida): Estado {
   for (const lado of [0, 1] as Lado[]) {
     const ids = p.decks[lado]
     const uids = ids.map((id) => novaCarta(e, id, lado, 'deck').uid)
+    e.deckInicial[lado] = ids.map((cartaId, i) => ({ uid: uids[i]!, cartaId }))
     e.jogadores[lado].deck = p.semEmbaralhar ? uids : embaralhar(e, uids)
   }
   const ids = p.locais ?? sortear(e, LOCAIS_SORTEAVEIS, 3)

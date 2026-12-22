@@ -1,9 +1,8 @@
 import { useState } from 'react'
 import { custo, poder } from '../motor'
 import type { Escolha as TEscolha, Estado } from '../motor'
-import { nomeLocal } from '../motor/nucleo'
 import { Carta } from './Carta'
-import { nomeCarta } from './arte'
+import { nomeCarta, nomeLocalVisivel } from './arte'
 import type { Verso } from './sessao'
 
 type Props = {
@@ -33,7 +32,7 @@ export function Escolha({ estado: e, escolha, nome, verso, onConfirmar }: Props)
             const local = Number(id.slice(1))
             return (
               <button key={id} className={`opcao-local ${marcadas.includes(id) ? 'marcada' : ''}`} onClick={() => alternar(id)}>
-                {nomeLocal(e, local)}
+                {nomeLocalVisivel(e, local)}
               </button>
             )
           }

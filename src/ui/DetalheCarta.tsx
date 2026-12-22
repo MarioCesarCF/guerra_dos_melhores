@@ -1,10 +1,9 @@
 import { custo, poder } from '../motor'
 import { cartaDeJogo, cartaLocal } from '../motor/dados'
-import { nomeLocal } from '../motor/nucleo'
 import type { Estado } from '../motor'
 import { Carta } from './Carta'
 import type { Verso } from './sessao'
-import { urlCarta } from './arte'
+import { urlCarta, urlVersoLocal } from './arte'
 
 type Alvo = { tipo: 'carta'; uid: string } | { tipo: 'local'; local: number }
 
@@ -22,11 +21,23 @@ export type { Alvo }
 export function DetalheCarta({ estado: e, alvo, verso, onFechar, acoes }: Props) {
   if (alvo.tipo === 'local') {
     const l = e.locais[alvo.local]!
+    if (!l.revelado) {
+      return (
+        <div className="modal" onClick={onFechar}>
+          <div className="detalhe" onClick={(ev) => ev.stopPropagation()}>
+            <img className="detalhe-local" src={urlVersoLocal()} alt="Local oculto" />
+            <h2>Local oculto</h2>
+            <p className="habilidade">Será revelado no turno {alvo.local + 1}.</p>
+            <button onClick={onFechar}>Fechar</button>
+          </div>
+        </div>
+      )
+    }
     const c = cartaLocal(l.cartaId)
     return (
       <div className="modal" onClick={onFechar}>
         <div className="detalhe" onClick={(ev) => ev.stopPropagation()}>
-          <img className="detalhe-local" src={urlCarta(l.cartaId)} alt={nomeLocal(e, alvo.local)} />
+          <img className="detalhe-local" src={urlCarta(l.cartaId)} alt={c.nome} />
           <h2>{c.nome}</h2>
           <p className="habilidade">{c.habilidade || 'Sem efeito.'}</p>
           {c.frase && <p className="frase">{c.frase}</p>}

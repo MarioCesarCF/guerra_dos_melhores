@@ -10,6 +10,7 @@ type Props = {
   lado: Lado
   nomes: [string, string]
   versos: [Verso, Verso]
+  placarSeparado?: boolean
   onFim: () => void
 }
 
@@ -18,7 +19,7 @@ const REVELAR_MS = 1000
 const EFEITO_MS = 750
 
 /** Anima os instantâneos do motor em sequência; quadros sem evento novo são pulados. */
-export function Revelacao({ antes, quadros, lado, nomes, versos, onFim }: Props) {
+export function Revelacao({ antes, quadros, lado, nomes, versos, placarSeparado, onFim }: Props) {
   const passos = useMemo(() => {
     const todos = [antes, ...quadros]
     return quadros
@@ -50,7 +51,7 @@ export function Revelacao({ antes, quadros, lado, nomes, versos, onFim }: Props)
         <strong>Revelação · turno {Math.min(passo.estado.turno, passo.estado.turnoFinal)}</strong>
         <button onClick={onFim}>Pular</button>
       </header>
-      <Mesa estado={passo.estado} lado={lado} versos={versos} modo="publico" destaque={destaque} />
+      <Mesa estado={passo.estado} lado={lado} versos={versos} modo="publico" destaque={destaque} placarSeparado={placarSeparado} />
       <div className="narracao" aria-live="polite">
         {intro && (
           <>

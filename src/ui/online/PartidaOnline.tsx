@@ -98,11 +98,12 @@ export function PartidaOnline({ conexao: c, codigo, onInicio, onSair, onPerdida 
           </main>
         )
       case 'fim':
-        return <Fim estado={v.estado} nomes={v.nomes} versos={v.versos} lado={eu}>{finais(v.revanche)}</Fim>
+        return <Fim estado={v.estado} nomes={v.nomes} versos={v.versos} lado={eu} placarSeparado>{finais(v.revanche)}</Fim>
       case 'revelando':
         return (
           <Revelacao
             key={`${v.partida}-${v.passo}`} antes={v.antes} quadros={v.quadros} lado={eu} nomes={v.nomes} versos={v.versos}
+            placarSeparado
             onFim={() => mudarLocal(depoisDaRevelacao(v, local))}
           />
         )
@@ -117,7 +118,7 @@ export function PartidaOnline({ conexao: c, codigo, onInicio, onSair, onPerdida 
       case 'aguardando':
         return (
           <Planejamento
-            estado={v.estado} eu={eu} nomes={v.nomes} versos={v.versos}
+            estado={v.estado} eu={eu} nomes={v.nomes} versos={v.versos} placarSeparado
             situacao={v.fase === 'planejando' && v.oponenteConfirmou ? 'já confirmou' : undefined}
             espera={
               v.fase === 'planejando' ? undefined : v.motivo === 'turno' ? `Turno confirmado. Aguardando ${deles}…` : `${deles} está escolhendo…`

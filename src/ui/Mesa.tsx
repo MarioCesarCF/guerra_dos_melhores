@@ -15,12 +15,14 @@ type Props = {
   /** locais que aceitam a carta em mãos (destacados) */
   validos?: Set<number>
   destaque?: Set<string>
+  /** online: a pontuação de cada um fica do seu lado do local; senão, as duas embaixo dele */
+  placarSeparado?: boolean
   onLocal?: (local: number) => void
   onFaixa?: (local: number) => void
   onCarta?: (uid: string) => void
 }
 
-export function Mesa({ estado: e, lado, versos, modo, validos, destaque, onLocal, onFaixa, onCarta }: Props) {
+export function Mesa({ estado: e, lado, versos, modo, validos, destaque, placarSeparado, onLocal, onFaixa, onCarta }: Props) {
   const placar = totais(e)
   const ordem = e.locais.map((_, i) => i).sort((a, b) => e.locais[a]!.posicao - e.locais[b]!.posicao)
   const oponente: Lado = lado === 0 ? 1 : 0
@@ -38,7 +40,7 @@ export function Mesa({ estado: e, lado, versos, modo, validos, destaque, onLocal
         virada={virada}
         verso={versos[c.dono]}
         destaque={destaque?.has(c.uid)}
-        onClick={onCarta ? () => onCarta(c.uid) : undefined}
+        onClick={onCarta && !virada ? () => onCarta(c.uid) : undefined}
       />
     )
   }
@@ -85,13 +87,16 @@ export function Mesa({ estado: e, lado, versos, modo, validos, destaque, onLocal
             onClick={onLocal ? () => onLocal(i) : undefined}
           >
             {lado_(i, oponente)}
-            <div className="faixa" onClick={onFaixa ? (ev) => { ev.stopPropagation(); onFaixa(i) } : undefined}>
-              <img src={l.revelado ? urlCarta(l.cartaId) : urlVersoLocal()} alt={l.revelado ? nomeLocal(e, i) : 'Local oculto'} draggable={false} />
-              <span className="nome-local">{l.revelado ? nomeLocal(e, i) : '?'}</span>
-            </div>
-            <div className="placar">
-              <b className={pOp > pEu ? 'lidera' : ''}>{pOp}</b>
-              <b className={pEu > pOp ? 'lidera' : ''}>{pEu}</b>
+            <div className="centro">
+              {placarSeparado && <div className="placar um"><b className={pOp > pEu ? 'lidera' : ''}>{pOp}</b></div>}
+              <div className="faixa" onClick={onFaixa ? (ev) => { ev.stopPropagation(); onFaixa(i) } : undefined}>
+                <img src={l.revelado ? urlCarta(l.cartaId) : urlVersoLocal()} alt={l.revelado ? nomeLocal(e, i) : 'Local oculto'} draggable={false} />
+                <span className="nome-local">{l.revelado ? nomeLocal(e, i) : '?'}</span>
+              </div>
+              <div className={`placar ${placarSeparado ? 'um' : ''}`}>
+                {!placarSeparado && <b className={pOp > pEu ? 'lidera' : ''}>{pOp}</b>}
+                <b className={pEu > pOp ? 'lidera' : ''}>{pEu}</b>
+              </div>
             </div>
             {lado_(i, lado)}
           </div>

@@ -1,6 +1,5 @@
 // Texto dos eventos do motor, para a revelação e o painel de depuração.
-import { nomeCarta } from './arte'
-import { nomeLocal } from '../motor/nucleo'
+import { nomeCarta, nomeLocalVisivel } from './arte'
 import type { Estado, Evento } from '../motor'
 
 /** Frase do evento, ou null se não deve aparecer (compras são privadas). */
@@ -9,7 +8,7 @@ export function descrever(e: Estado, ev: Evento, nomes: [string, string]): strin
     const c = e.cartas[uid]
     return c ? nomeCarta(c.cartaId) : uid
   }
-  const local = (i: number) => (e.locais[i] ? nomeLocal(e, i) : `local ${i + 1}`)
+  const local = (i: number) => (e.locais[i] ? nomeLocalVisivel(e, i) : `local ${i + 1}`)
   switch (ev.t) {
     case 'turno': return `Turno ${ev.turno}`
     case 'localRevelado': return `Local revelado: ${local(ev.local)}`

@@ -2,12 +2,14 @@ import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { energiaRestante, motivoInvalido, vencedor } from '../motor'
 import type { Acao, Estado, Lado } from '../motor'
-import { nomeLocal, localAtivo } from '../motor/nucleo'
+import { localAtivo } from '../motor/nucleo'
 import { DetalheCarta } from './DetalheCarta'
 import type { Alvo } from './DetalheCarta'
 import { Depuracao } from './Depuracao'
 import { Mao } from './Mao'
 import { Mesa } from './Mesa'
+import { nomeLocalVisivel } from './arte'
+import { ListaDeck } from './ListaDeck'
 import type { Verso } from './sessao'
 
 type Props = {
@@ -21,6 +23,8 @@ type Props = {
   onDesistir: () => void
   /** online: ao lado do nome do oponente, ex.: "já confirmou" */
   situacao?: string
+  /** online: cada pontuação do lado do seu dono */
+  placarSeparado?: boolean
   /** online: já confirmei; mostra isto no lugar dos botões */
   espera?: ReactNode
   /** online: volta ao início sem sair da sala */
@@ -28,12 +32,12 @@ type Props = {
 }
 
 /** Mesa e mão de quem está montando o turno. Serve ao modo local e ao online. */
-export function Planejamento({ estado: e, eu, nomes, versos, onAcao, onConfirmar, onDesistir, situacao, espera, onInicio }: Props) {
+export function Planejamento({ estado: e, eu, nomes, versos, onAcao, onConfirmar, onDesistir, situacao, placarSeparado, espera, onInicio }: Props) {
   const [selecionada, setSelecionada] = useState<string | null>(null)
   const [arrastando, setArrastando] = useState<string | null>(null)
   const [detalhe, setDetalhe] = useState<Alvo | null>(null)
   const [aviso, setAviso] = useState<string | null>(null)
-  const [menu, setMenu] = useState<'fechado' | 'aberto' | 'desistir' | 'log'>('fechado')
+  const [menu, setMenu] = useState<'fechado' | 'aberto' | 'desistir' | 'log' | 'deck'>('fechado')
   const oponente: Lado = eu === 0 ? 1 : 0
 
   const avisar = (m: string) => {
@@ -74,7 +78,7 @@ export function Planejamento({ estado: e, eu, nomes, versos, onAcao, onConfirmar
           .map((_, i) => i)
           .filter((i) => !motivoInvalido(e, { tipo: 'mover', jogador: eu, uid: koby.uid, local: i }))
           .map((i) => ({
-            rotulo: `Mover para ${nomeLocal(e, i)}`,
+            rotulo: `Mover para ${nomeLocalVisivel(e, i)}`,
             onClick: () => {
               setDetalhe(null)
               tentar(() => onAcao({ tipo: 'mover', jogador: eu, uid: koby.uid, local: i }))
@@ -86,14 +90,14 @@ export function Planejamento({ estado: e, eu, nomes, versos, onAcao, onConfirmar
     <main className="partida">
       <header className="topo">
         <span className="jogador">
-          {nomes[oponente]}{placa(oponente)} <small>mão {o.mao.length} · deck {o.deck.length} · desc. {o.descarte.length}</small>
+          {nomes[oponente]}{placa(oponente)} <small>mão {o.mao.length} · deck {o.deck.length} · cemitério {o.descarte.length}</small>
           {situacao && <small className="situacao"> · {situacao}</small>}
         </span>
         <button className="icone" aria-label="Menu" onClick={() => setMenu('aberto')}>☰</button>
       </header>
 
       <Mesa
-        estado={e} lado={eu} versos={versos} modo="planejando" validos={validos}
+        estado={e} lado={eu} versos={versos} modo="planejando" validos={validos} placarSeparado={placarSeparado}
         onLocal={carta ? (i) => !arrastando && selecionada && jogar(selecionada, i) : undefined}
         onFaixa={(i) => setDetalhe({ tipo: 'local', local: i })}
         onCarta={(uid) => setDetalhe({ tipo: 'carta', uid })}
@@ -103,7 +107,7 @@ export function Planejamento({ estado: e, eu, nomes, versos, onAcao, onConfirmar
         <span className="jogador">{nomes[eu]}{placa(eu)}</span>
         <span>Turno {e.turno}/{e.turnoFinal}</span>
         <span className="energia">⚡ {energiaRestante(e, eu)}/{j.energia}</span>
-        <small>deck {j.deck.length} · desc. {j.descarte.length}</small>
+        <button className="ver-deck" onClick={() => setMenu('deck')}>deck {j.deck.length} · cemitério {j.descarte.length}</button>
       </div>
 
       <Mao
@@ -153,6 +157,7 @@ export function Planejamento({ estado: e, eu, nomes, versos, onAcao, onConfirmar
           </div>
         </div>
       )}
+      {menu === 'deck' && <ListaDeck estado={e} lado={eu} onFechar={() => setMenu('fechado')} />}
       {menu === 'log' && <Depuracao estado={e} nomes={nomes} onFechar={() => setMenu('fechado')} />}
     </main>
   )

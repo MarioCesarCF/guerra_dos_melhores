@@ -3,7 +3,7 @@ import { retomar } from './sessao'
 import type { Sessao } from './sessao'
 
 const CHAVE = 'gdm.sessao'
-const VERSAO = 1
+const VERSAO = 2
 
 type Guardado = { versao: number; sessao: Sessao }
 
