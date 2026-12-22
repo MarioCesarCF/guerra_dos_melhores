@@ -13,14 +13,21 @@
     "pretest": "npm run cartas",
     "test": "vitest run",
     "lint": "eslint .",
-    "imagens": "tsx scripts/imagens.ts"
+    "imagens": "tsx scripts/imagens.ts",
+    "pretest:regras": "npm run cartas",
+    "test:regras": "npx --yes firebase-tools@16.0.1 emulators:exec --project demo-guerra --only database \"vitest run --config vitest.regras.config.ts\"",
+    "predev:emulador": "npm run cartas && npm run imagens",
+    "dev:emulador": "vite --mode emulador",
+    "emulador": "npx --yes firebase-tools@16.0.1 emulators:start --project demo-guerra"
   },
   "dependencies": {
+    "firebase": "^13.5.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@firebase/rules-unit-testing": "^6.0.0",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",

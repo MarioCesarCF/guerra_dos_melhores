@@ -4,6 +4,9 @@ coverage/
 .env
 .env.*
 .claude/settings.local.json
+# emulador do Firebase
+*-debug.log
+.firebase/
 # exportações do Canva com nomes genéricos; a cópia versionada é artes-id/ (mapa em docs/artes.csv)
 assets/originais/artes/
 # gerado por scripts/cartas.ts

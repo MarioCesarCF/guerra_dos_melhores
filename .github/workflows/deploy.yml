@@ -27,6 +27,12 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm test
+      # o emulador do Firebase precisa de Java
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+      - run: npm run test:regras
       - run: npm run build
       - uses: actions/upload-pages-artifact@v5
         if: github.event_name != 'pull_request'

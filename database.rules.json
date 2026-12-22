@@ -1,0 +1,107 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    // código → quando foi criada e versão do motor. Não revela jogadores nem partida.
+    "indice": {
+      // listar só o que já passou de 24 h (limpeza). O banco nega `query.endAt <= x`, só aceita igualdade:
+      // por isso o limite é a hora cheia de 24 h atrás, a mesma conta de `limiteDaLimpeza` no app
+      ".read": "auth != null && query.orderByChild === 'criadaEm' && query.endAt === now - now % 3600000 - 86400000",
+      ".indexOn": "criadaEm",
+      "$codigo": {
+        ".read": "auth != null",
+        // nasce e morre junto com a sala, na mesma gravação
+        ".write": "auth != null && ((!data.exists() && newData.parent().parent().child('salas/' + $codigo + '/jogadores/0/uid').val() === auth.uid) || (!newData.exists() && !newData.parent().parent().child('salas/' + $codigo).exists()))",
+        ".validate": "$codigo.matches(/^[A-HJKMNP-Z2-9]{6}$/) && newData.hasChildren(['criadaEm', 'versaoMotor'])",
+        "criadaEm": { ".validate": "newData.val() === now" },
+        "versaoMotor": { ".validate": "newData.isString() && newData.val().length <= 20" },
+        "$outro": { ".validate": false }
+      }
+    },
+
+    "salas": {
+      "$codigo": {
+        ".read": "auth != null && (data.child('jogadores/0/uid').val() === auth.uid || data.child('jogadores/1/uid').val() === auth.uid)",
+        // aqui só se cria ou se apaga a sala inteira; o resto tem regra própria abaixo
+        ".write": "auth != null && ((!data.exists() && newData.child('jogadores/0/uid').val() === auth.uid && !newData.child('jogadores/1').exists() && newData.parent().parent().child('indice/' + $codigo).exists()) || (!newData.exists() && !newData.parent().parent().child('indice/' + $codigo).exists() && (!data.exists() || data.child('jogadores/0/uid').val() === auth.uid || data.child('jogadores/1/uid').val() === auth.uid || data.child('criadaEm').val() < now - 86400000)))",
+        ".validate": "newData.hasChildren(['criadaEm', 'versaoMotor', 'jogadores'])",
+
+        "criadaEm": { ".validate": "newData.val() === now || newData.val() === data.val()" },
+        "versaoMotor": { ".validate": "newData.isString() && newData.val().length <= 20" },
+
+        "jogadores": {
+          "$lado": {
+            // a vaga 1 só pode ser ocupada uma vez, por outra pessoa
+            ".write": "auth != null && $lado === '1' && !data.exists() && newData.child('uid').val() === auth.uid && data.parent().child('0/uid').exists() && data.parent().child('0/uid').val() !== auth.uid",
+            ".validate": "$lado.matches(/^[01]$/) && newData.hasChildren(['uid', 'apelido', 'verso'])",
+            "uid": { ".validate": "newData.isString()" },
+            "apelido": { ".validate": "newData.isString() && newData.val().length <= 20" },
+            "verso": { ".validate": "newData.isString() && newData.val().matches(/^(princesas|merry|caveira)$/)" },
+            "$outro": { ".validate": false }
+          }
+        },
+
+        "presenca": {
+          "$lado": {
+            ".write": "auth != null && data.parent().parent().child('jogadores/' + $lado + '/uid').val() === auth.uid",
+            ".validate": "newData.hasChildren(['online', 'em'])",
+            "online": { ".validate": "newData.isBoolean()" },
+            "em": { ".validate": "newData.val() === now" },
+            "$outro": { ".validate": false }
+          }
+        },
+
+        "saiu": {
+          "$lado": {
+            ".write": "auth != null && data.parent().parent().child('jogadores/' + $lado + '/uid').val() === auth.uid && newData.val() === true",
+            ".validate": "newData.val() === true"
+          }
+        },
+
+        "partidas": {
+          "$n": {
+            ".validate": "$n.matches(/^[1-9][0-9]{0,2}$/)",
+
+            "seed": {
+              ".write": "auth != null && !data.exists() && data.parent().parent().parent().child('jogadores/0/uid').val() === auth.uid",
+              ".validate": "newData.isNumber()"
+            },
+            "decks": {
+              "$lado": {
+                // newData: quem entra grava a vaga e o deck juntos
+                ".write": "auth != null && !data.exists() && newData.parent().parent().parent().parent().child('jogadores/' + $lado + '/uid').val() === auth.uid",
+                ".validate": "$lado.matches(/^[01]$/) && newData.isString() && newData.val().length <= 600"
+              }
+            },
+            "acoes": {
+              "$passo": {
+                ".validate": "$passo.matches(/^[1-9][0-9]{0,2}$/)",
+                "$lado": {
+                  ".write": "auth != null && !data.exists() && data.parent().parent().parent().parent().parent().child('jogadores/' + $lado + '/uid').val() === auth.uid && data.parent().parent().parent().child('decks/0').exists() && data.parent().parent().parent().child('decks/1').exists() && !data.parent().parent().parent().child('desistencia').exists() && !data.parent().parent().parent().child('encerrada').exists()",
+                  ".validate": "newData.isString() && newData.val().length <= 4000"
+                }
+              }
+            },
+            "desistencia": {
+              "$lado": {
+                ".write": "auth != null && !data.exists() && data.parent().parent().parent().parent().child('jogadores/' + $lado + '/uid').val() === auth.uid && !data.parent().parent().child('encerrada').exists()",
+                ".validate": "newData.val() === true"
+              }
+            },
+            "encerrada": {
+              ".write": "auth != null && !data.exists() && !data.parent().child('desistencia').exists() && ((newData.child('por').val() === 0 && data.parent().parent().parent().child('jogadores/0/uid').val() === auth.uid) || (newData.child('por').val() === 1 && data.parent().parent().parent().child('jogadores/1/uid').val() === auth.uid))",
+              // por ausência, só com o outro fora há 5 minutos
+              ".validate": "newData.hasChildren(['por', 'motivo']) && (newData.child('motivo').val() === 'versao' || (newData.child('motivo').val() === 'ausencia' && ((newData.child('por').val() === 0 && data.parent().parent().parent().child('presenca/1/online').val() === false && data.parent().parent().parent().child('presenca/1/em').val() <= now - 300000) || (newData.child('por').val() === 1 && data.parent().parent().parent().child('presenca/0/online').val() === false && data.parent().parent().parent().child('presenca/0/em').val() <= now - 300000))))",
+              "por": { ".validate": true },
+              "motivo": { ".validate": true },
+              "$outro": { ".validate": false }
+            },
+            "$outro": { ".validate": false }
+          }
+        },
+        "$outro": { ".validate": false }
+      }
+    }
+  }
+}
