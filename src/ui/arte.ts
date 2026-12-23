@@ -23,6 +23,7 @@ export function nomeLocalVisivel(e: Estado, local: number): string {
 }
 
 export const nomeCarta = (cartaId: string) => carta(cartaId).nome
+export const habilidadeDe = (cartaId: string) => carta(cartaId).habilidade
 
 /** Poder impresso, para colorir o Poder atual (verde sobe, vermelho desce). */
 export const poderImpresso = (cartaId: string) => cartaDeJogo(cartaId).poder

@@ -61,20 +61,19 @@ small, .pequeno { opacity: 0.7; font-size: 0.75rem; }
 .energia { background: var(--azul); border-radius: 999px; padding: 2px 10px; font-weight: 700; }
 .rodape { margin-top: auto; }
 
-.mesa { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.mesa { flex: 1; min-height: 0; display: flex; justify-content: center; gap: 4px; --col: calc((100% - 8px) / 3); }
 .coluna {
-  display: flex; flex-direction: column; justify-content: space-between; gap: 2px; min-width: 0;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 2px; flex: none; width: var(--col); min-width: 0;
   background: #1a2a4d; border-radius: 8px; padding: 2px; border: 2px solid transparent;
 }
 .coluna.valido { border-color: var(--ouro); background: #2a3a1d; }
-.coluna.removida { opacity: 0.4; justify-content: center; text-align: center; }
 .lado { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; align-content: start; }
 .lado.oponente { align-content: end; }
 .vaga { aspect-ratio: 3 / 4; border: 1px dashed #ffffff22; border-radius: 4px; }
 .faixa { position: relative; border-radius: 4px; overflow: hidden; aspect-ratio: 16 / 9; background: #000; }
 .faixa img { width: 100%; height: 100%; object-fit: cover; }
 /* na partida, o local cresce até ocupar a altura que as cartas deixam livre na coluna */
-.partida .coluna:not(.removida) { container-type: inline-size; }
+.partida .coluna { container-type: inline-size; }
 .partida .lado { flex: none; }
 .partida .centro { flex: 1; min-height: 0; justify-content: center; }
 .partida .centro .faixa { flex: 1 0 56cqw; max-height: 125cqw; aspect-ratio: auto; }
@@ -197,9 +196,10 @@ p.erro { background: var(--vermelho); border-radius: 10px; padding: 0.6rem 1rem;
 .onde.em-fora { background: #000; }
 
 /* ---------- animações da revelação (o movimento está em ui/useAnimacoes.ts) ---------- */
-.mesa, .lado, .coluna.removida { position: relative; }
+.mesa, .lado { position: relative; }
 /* invisíveis em repouso: só aparecem durante a animação */
-.cobertura, .delta, .saida, .descartada, .coluna.afundando { opacity: 0; pointer-events: none; }
+.cobertura, .delta, .saida, .coluna.afundando, .cena-fundo, .cena-carta, .cena-texto,
+.palco-fundo, .palco-carta, .pilha, .rachadura, .custo-novo, .custo-delta, .viajante { opacity: 0; pointer-events: none; }
 .carta .cobertura, .faixa .cobertura { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .delta {
   position: absolute; inset: 0; display: grid; place-items: center; font-size: 42cqw; font-weight: 900;
@@ -207,17 +207,50 @@ p.erro { background: var(--vermelho); border-radius: 10px; padding: 0.6rem 1rem;
 }
 .delta.sobe { color: #4ade80; }
 .delta.desce { color: #f87171; }
-.saida { position: absolute; width: calc(50% - 1.5px); z-index: 4; --rumo: 60px; }
-.lado.oponente .saida { --rumo: -60px; }
-.saida[data-saida='destroi']::after {
-  content: ''; position: absolute; inset: 0; background: #fff;
+.saida { position: absolute; width: calc(50% - 1.5px); z-index: 4; }
+.rachadura {
+  position: absolute; inset: 0; background: #fff;
   clip-path: polygon(48% 0, 40% 28%, 58% 45%, 36% 70%, 50% 100%, 44% 70%, 66% 45%, 47% 28%, 54% 0);
 }
-.coluna.removida > .coluna.afundando { position: absolute; inset: -2px; z-index: 3; }
-.descartes { position: absolute; right: 8px; display: flex; gap: 4px; z-index: 6; pointer-events: none; }
-.descartes.oponente { top: 8px; }
-.descartes.eu { bottom: 8px; }
-.descartada { width: 56px; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 5px; border: 1px solid #000; }
+.coluna.afundando { position: absolute; top: 0; bottom: 0; left: calc((var(--col) + 4px) * var(--coluna)); z-index: 3; }
+/* carta em destaque no centro: destruída, descartada, embaralhada, invocada ou devolvida */
+.palco {
+  position: absolute; inset: 0; z-index: 7; pointer-events: none;
+  display: flex; flex-wrap: wrap; align-content: center; align-items: center; justify-content: center; gap: 10px;
+}
+.palco-fundo { position: absolute; inset: -4px; background: #0b1324b3; border-radius: 8px; }
+.palco-carta { position: relative; width: min(var(--largura), 220px); container-type: inline-size; }
+.palco-corpo { position: relative; }
+.palco-corpo .carta { border-radius: 10px; box-shadow: 0 8px 28px #000c; outline: 2px solid var(--ouro); }
+.custo-novo {
+  position: absolute; top: 2px; left: 2px; display: grid; place-items: center; width: 28%; aspect-ratio: 1; border-radius: 50%;
+  font-size: 20cqw; line-height: 1; background: #b45309; border: 1px solid #fff9; text-shadow: 0 1px 1px #000;
+}
+.custo-delta { position: absolute; top: 30cqw; left: 4cqw; font-size: 24cqw; font-weight: 900; color: #fbbf24; text-shadow: 0 0 4px #000, 0 2px 0 #000; }
+.pilha {
+  position: absolute; padding: 4px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
+  background: var(--painel); border: 1px solid var(--borda);
+}
+.pilha.eu { bottom: 4px; }
+.pilha.oponente { top: 4px; }
+.pilha.na-descarte { left: 4px; }
+.pilha.na-mao { left: calc(50% - 30px); width: 60px; text-align: center; }
+.pilha.na-deck { right: 4px; }
+/* cópia do local que passa por cima das colunas quando dois trocam de lugar */
+.viajante { position: fixed; z-index: 9; box-shadow: 0 6px 20px #000c; }
+
+/* local virando: a carta grande no centro da mesa */
+.cena {
+  position: absolute; inset: 0; z-index: 8; pointer-events: none;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+}
+.cena-fundo { position: absolute; inset: -4px; background: #0b1324d9; border-radius: 8px; }
+.cena-carta { position: relative; width: min(78%, 340px); }
+.cena-giro { position: relative; border-radius: 10px; overflow: hidden; border: 3px solid var(--ouro); aspect-ratio: 4 / 3; background: #000; }
+.cena-giro img { width: 100%; height: 100%; object-fit: cover; }
+.cena-giro .cobertura { position: absolute; inset: 0; }
+.cena-giro .nome-local { font-size: 1.1rem; font-weight: 800; padding: 6px; }
+.cena-texto { position: relative; margin: 0; max-width: 320px; padding: 0 12px; text-align: center; font-weight: 600; line-height: 1.4; }
 
 .faixa-turno {
   position: absolute; inset: 38% 0 auto 0; z-index: 10; pointer-events: none; padding: 0.6rem 0; text-align: center;

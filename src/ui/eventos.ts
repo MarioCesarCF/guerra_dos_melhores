@@ -14,7 +14,7 @@ export function descrever(e: Estado, ev: Evento, nomes: [string, string]): strin
     case 'localRevelado': return `Local revelado: ${local(ev.local)}`
     case 'revelou': return `${carta(ev.uid)} foi revelado`
     case 'ocultou': return `Uma carta de ${nomes[e.cartas[ev.uid]?.dono ?? 0]} ficou oculta`
-    case 'moveu': return `${carta(ev.uid)} foi para ${local(ev.para)}`
+    case 'moveu': return ev.para < 0 ? `${carta(ev.uid)} voltou para a mão` : `${carta(ev.uid)} foi para ${local(ev.para)}`
     case 'destruiu': return `${carta(ev.uid)} foi destruído`
     case 'descartou': return `${carta(ev.uid)} foi descartado`
     case 'criou': return `${carta(ev.uid)} entrou em jogo`

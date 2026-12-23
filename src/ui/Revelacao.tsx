@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { Estado, Lado } from '../motor'
+import { nomeCarta } from './arte'
 import { montarPassos, sonsDoPasso } from './animacoes'
 import { descrever, uidDoEvento } from './eventos'
 import { Mesa } from './Mesa'
@@ -25,7 +26,7 @@ export function Revelacao({ antes, quadros, lado, nomes, versos, placarSeparado,
 
   useEffect(() => {
     if (!passo) return
-    for (const { som, em } of sonsDoPasso(passo.novos, passo.anim.atraso)) tocar(som, em)
+    for (const { som, em } of sonsDoPasso(passo.novos, passo.anim.palco)) tocar(som, em)
     if (passo.novos.some((ev) => ev.t === 'destruiu')) vibrar(80)
     if (ultimo) return
     const t = window.setTimeout(() => setI((n) => n + 1), passo.ms)
@@ -37,6 +38,13 @@ export function Revelacao({ antes, quadros, lado, nomes, versos, placarSeparado,
     // quem se transformou já tem o nome novo no estado final
     .map((ev) => descrever(ev.t === 'transformou' ? passo.anim.antes : passo.estado, ev, nomes))
     .filter((f): f is string => !!f)
+  for (const p of passo.anim.palco) {
+    if (p.efeito !== 'embaralha') continue
+    const { cartaId, dono } = passo.estado.cartas[p.uid]!
+    frases.push(`${p.virada ? 'Uma carta da mão' : nomeCarta(cartaId)} foi para o deck de ${nomes[dono]}`)
+  }
+  const vezes = new Map<string, number>()
+  for (const f of frases) vezes.set(f, (vezes.get(f) ?? 0) + 1)
   const destaque = new Set(passo.novos.map(uidDoEvento).filter((u): u is string => !!u))
   const turno = passo.novos.find((ev) => ev.t === 'turno')
 
@@ -59,9 +67,10 @@ export function Revelacao({ antes, quadros, lado, nomes, versos, placarSeparado,
             <p>{nomes[passo.estado.prioridade]} revela primeiro</p>
           </>
         )}
-        {frases.map((f, k) => <p key={k}>{f}</p>)}
+        {[...vezes].map(([f, n]) => <p key={f}>{f}{n > 1 && ` (${n}x)`}</p>)}
       </div>
-      {ultimo && <button className="primario grande rodape" onClick={onFim}>Continuar</button>}
+      {/* ocupa o lugar desde o início, para a mesa não mudar de tamanho no último passo */}
+      <button className="primario grande rodape" style={ultimo ? undefined : { visibility: 'hidden' }} onClick={onFim}>Continuar</button>
     </main>
   )
 }

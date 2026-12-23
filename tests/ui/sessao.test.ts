@@ -6,11 +6,12 @@ import type { Sessao } from '../../src/ui/sessao'
 import { ler, salvar } from '../../src/ui/persistencia'
 import { naMao, partida } from '../motor/util'
 
-function nova(seed = 1): Sessao {
-  return novaSessao({
+const abertura = (seed = 1) =>
+  novaSessao({
     seed, decks: [sortearDeck(seed), sortearDeck(seed + 100)], nomes: ['', ' Ana '], versos: ['merry', 'caveira'],
   })
-}
+/** Já depois da abertura. */
+const nova = (seed = 1): Sessao => depoisDaRevelacao(abertura(seed))
 
 describe('decks', () => {
   it('sorteia 12 personagens distintos, sempre os mesmos para a mesma seed', () => {
@@ -30,7 +31,15 @@ describe('decks', () => {
 })
 
 describe('fluxo da sessão', () => {
-  it('começa na privacidade do jogador 1 e usa nomes padrão', () => {
+  it('abre mostrando o 1º local virar, sem mudar a partida', () => {
+    const s = abertura()
+    expect(s.fase).toBe('revelando')
+    expect(s.antes!.locais.some((l) => l.revelado)).toBe(false)
+    expect(s.quadros).toEqual([s.estado])
+    expect(s.estado.locais[0]!.revelado).toBe(true)
+  })
+
+  it('depois da abertura, vai para a privacidade do jogador 1 e usa nomes padrão', () => {
     const s = nova()
     expect(s.fase).toBe('privacidade')
     expect(s.lado).toBe(0)

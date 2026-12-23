@@ -2,6 +2,7 @@
 // privacidade e o que vem depois da revelação. Sem React. As regras vêm todas do motor.
 import { aplicar, aplicarComQuadros, criarPartida } from '../motor'
 import type { Acao, Estado, Lado } from '../motor'
+import { antesDaAbertura } from './animacoes'
 
 export type Verso = 'princesas' | 'merry' | 'caveira'
 export const VERSOS: Verso[] = ['princesas', 'merry', 'caveira']
@@ -38,16 +39,18 @@ export function nomePadrao(nome: string, lado: Lado): string {
   return nome.trim() || `Jogador ${lado + 1}`
 }
 
+/** Começa mostrando o 1º local virar; depois vem a tela de privacidade do jogador 1. */
 export function novaSessao(c: Configuracao): Sessao {
+  const estado = criarPartida({ seed: c.seed, decks: c.decks })
   return {
     nomes: [nomePadrao(c.nomes[0], 0), nomePadrao(c.nomes[1], 1)],
     versos: c.versos,
-    estado: criarPartida({ seed: c.seed, decks: c.decks }),
-    fase: 'privacidade',
+    estado,
+    fase: 'revelando',
     lado: 0,
     depois: 'planejando',
-    antes: null,
-    quadros: [],
+    antes: antesDaAbertura(estado),
+    quadros: [estado],
   }
 }
 

@@ -44,7 +44,7 @@ nas áreas disputadas.
 - **Mover cartas.** Quando o jogador escolhe o destino, só pode escolher locais com espaço. Quando o
   destino é aleatório, só entram no sorteio locais com espaço.
 - **Destruída e descartada.** Destruída sai do campo; descartada sai da mão ou do deck. As duas vão
-  para a mesma pilha de descarte.
+  para a mesma pilha de descarte. A carta descartada é revelada aos dois jogadores.
 - **Poder negativo.** O Poder pode ficar negativo. As cartas que impedem redução de Poder (Jozu,
   Rayleigh) também impedem as reduções causadas por locais.
 - **Atributos.** Toda carta mostra o custo de energia (canto superior esquerdo, círculo azul), o

@@ -31,12 +31,12 @@ nenhum · Nível: leve (não toca motor, banco nem regras)
 |---|---|---|
 | `revelou` | Vira do verso para a frente | Carta virando |
 | `ocultou` | Balança e continua virada | Abafado |
-| `localRevelado` | A faixa vira do verso para a arte | Tambor curto |
+| `localRevelado` | O local aparece grande no centro, vira, mostra a habilidade e vai para o lugar dele | Tambor curto |
 | `moveu` | Desliza de um local para o outro | Vento |
 | `trocouLocais` | As duas colunas deslizam | Vento |
 | `destruiu` | Treme, racha e some | Impacto |
-| `descartou` | Fica cinza e cai, no painel do dono (com o verso, se a carta era secreta) | Carta caindo |
-| `criou` | Cresce do nada | Estalo |
+| `descartou` | Aparece de frente, com o nome, no lado do dono; fica cinza e cai | Carta caindo |
+| `criou` | Cresce do nada, uma carta depois da outra | Estalo |
 | `poder` | O número salta; verde sobe, vermelho desce | Agudo sobe / grave desce |
 | `transformou` | Gira e troca a arte | Brilho |
 | `localRemovido` | Escurece e afunda | Impacto grave |
@@ -51,8 +51,8 @@ Fora da revelação: carta pousando ao ser jogada e aviso sonoro quando o oponen
 | # | Pergunta | Decisão |
 |---|---|---|
 | Q1 | Origem dos sons | Gerados por código (Web Audio): sem arquivos, sem licença, funcionam offline |
-| Q2 | Música de fundo | Sim, instrumental e em todas as telas: 13 faixas em rodízio sorteado, geradas por código (7 originais e 6 melodias em domínio público). As aberturas e o Binks no Sake ficam de fora: a melodia tem direitos autorais e o site é público. Liga e desliga separado dos efeitos |
-| Q3 | Ritmo | Manter perto do atual (0,75 a 1,5 s por passo), com "Pular" |
+| Q2 | Música de fundo | Sim, instrumental e em todas as telas: 24 faixas animadas em rodízio sorteado, escolhidas por voto em 2026-12-23 e geradas por código (19 originais, 2 em domínio público e 3 só de tambores, inspiradas em ritmos tradicionais). O instrumento é sorteado a cada música: violão quase sempre, flauta, gaita e sanfona de vez em quando. As 8 de batalha têm tambores na maior parte das vezes; a "Tambores do Amanhecer", sempre; as outras 10, de vez em quando. A percussão são gravações reais (`public/sons`) da [VCSL](https://github.com/sgossner/VCSL), em CC0: Bass Drum 1, Conga, Snare Drum Modern 3, Shaker Small e Agogo Bells. As aberturas e o Binks no Sake ficam de fora: a melodia tem direitos autorais e o site é público. Liga e desliga separado dos efeitos |
+| Q3 | Ritmo | Revisto em 2026-12-23, estava rápido demais: 0,9 a 3,2 s por passo, uma cena de cada vez (turno, local, invocadas), e o 1º local também vira na abertura. "Pular" continua |
 | Q4 | Vibração do celular | Só ao destruir e no fim; o iPhone não oferece isso na web |
 | Q5 | Nomes piratas na lista do deck | Deck = Porão, Mão = Tripulação, Campo = Convés, Cemitério = Fundo do Mar |
 
@@ -69,7 +69,7 @@ Etapa A — base e animações
 
 1. [x] `src/ui/animacoes.ts` — tabela evento → efeito e duração, pura e testável
 2. [x] `src/ui/animacoes.ts` — a partir de dois quadros, listar quem entrou, saiu e mudou de local
-3. [x] `tests/ui/animacoes.test.ts` — todo tipo de `Evento` tem entrada; `comprou` não anima; descarte de carta secreta não revela qual é
+3. [x] `tests/ui/animacoes.test.ts` — todo tipo de `Evento` tem entrada; `comprou` não anima; descarte mostra a carta (decisão de 2026-12-23)
 4. [x] `src/ui/Revelacao.tsx` — usar a duração da tabela no lugar dos tempos fixos
 5. [x] `src/ui/Mesa.tsx` — manter a carta que saiu na tela até a animação acabar; deslizar quem mudou de local
 6. [x] `src/ui/Carta.tsx` — virar, transformar e saltar o Poder
@@ -83,7 +83,7 @@ Etapa B — momentos especiais (fecha depois da ideia da família)
 
 Etapa C — sons
 
-10b. [x] `src/ui/musicas.ts` — as 13 faixas em notação de texto, com teste de compasso
+10b. [x] `src/ui/musicas.ts` — as faixas em notação de texto, com teste de compasso
 11. [x] `src/ui/som.ts` — sons gerados, liberação no primeiro toque, mudo salvo no aparelho
 12. [x] `src/App.tsx` — liberar o áudio no primeiro toque; silêncio em segundo plano
 13. [x] `src/ui/Planejamento.tsx` — "Som ligado/desligado" no menu ☰
@@ -103,3 +103,12 @@ Etapa C — sons
 
 - O placar final é o mesmo com e sem "Pular".
 - Nenhum arquivo de `src/motor/` mudou.
+
+## Ajustes pedidos em 2026-12-23
+
+- **Carta em destaque:** destruída, descartada, devolvida à mão, embaralhada no deck ou invocada (menos os tokens) aparece grande
+  no centro e depois vai para o lugar dela. Cada uma é uma cena própria (`dividir` em `animacoes.ts`). Cartas da mão que voltam ao
+  deck (Kuma) aparecem viradas, para não revelar a mão.
+- **Zou:** só a imagem dos locais viaja; as cartas ficam paradas.
+- **Local removido:** som de trovão; os locais que ficam se juntam no centro da mesa, sem o "Removido".
+- **Música:** volume igual ao da tela de comemoração.

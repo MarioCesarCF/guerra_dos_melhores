@@ -1,15 +1,18 @@
 import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { cartasDo, deckSorteado } from '../../dados/decks'
+import type { Estado, Lado } from '../../motor'
 import type { Conexao } from '../../online/firebase'
 import { desistir, encerrar, enviarAcao, pedirRevanche } from '../../online/salas'
 import { confirmar, depoisDaRevelacao, escolher, planejar, ver } from '../../online/sessao'
 import type { Revanche, Visao } from '../../online/sessao'
 import type { MotivoEncerramento } from '../../online/tipos'
+import { antesDaAbertura } from '../animacoes'
 import { Escolha } from '../Escolha'
 import { Fim } from '../Fim'
 import { Planejamento } from '../Planejamento'
 import { Revelacao } from '../Revelacao'
+import type { Verso } from '../sessao'
 import { tocar } from '../som'
 import { Lobby } from './Lobby'
 import { useSala } from './useSala'
@@ -39,9 +42,17 @@ function AvisoSonoro({ confirmou }: { confirmou: boolean }) {
   return null
 }
 
+/** O 1º local virando. O roteiro fica congelado: a sala muda enquanto ele passa. */
+function Abertura({ estado, ...resto }: { estado: Estado; lado: Lado; nomes: [string, string]; versos: [Verso, Verso]; onFim: () => void }) {
+  const [roteiro] = useState(() => ({ antes: antesDaAbertura(estado), quadros: [estado] }))
+  return <Revelacao {...roteiro} {...resto} placarSeparado />
+}
+
 export function PartidaOnline({ conexao: c, codigo, onInicio, onSair, onPerdida }: Props) {
   const viva = useSala(c, codigo)
   const [erro, setErro] = useState<string | null>(null)
+  /** última partida cuja abertura já passou */
+  const [aberta, setAberta] = useState(0)
 
   if (viva.situacao === 'carregando') {
     return (
@@ -87,6 +98,11 @@ export function PartidaOnline({ conexao: c, codigo, onInicio, onSair, onPerdida 
   )
 
   const tela = (): ReactNode => {
+    if (v.fase === 'planejando' && v.passo === 1 && aberta !== v.partida && v.estado.jogadores[eu].jogadas.length === 0) {
+      return (
+        <Abertura key={`abertura-${v.partida}`} estado={v.estado} lado={eu} nomes={v.nomes} versos={v.versos} onFim={() => setAberta(v.partida)} />
+      )
+    }
     switch (v.fase) {
       case 'incompativel':
         return (
