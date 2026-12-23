@@ -170,7 +170,10 @@ poder" (Kuma, Jozu, Rayleigh) inclui só os negativos causados por cartas, ou ta
 - **F4. Thriller Bark:** a primeira carta é revelada (o Ao Revelar acontece) e depois é destruída.
 - **F5. Yamato:** conta todas as cartas do oponente no local, inclusive as não reveladas.
 - **F6. Mansherry:** a carta volta **com** os bônus e reduções que tinha, e ganha +2.
-- **F7. Big Mom:** as cartas do local removido são destruídas mesmo com Bartolomeo ou Jozu.
+- **F7. Big Mom:** as cartas do local removido são destruídas mesmo com Bartolomeo ou Jozu. Contam
+  como destruídas: Brook e Blueno vão para outro local com espaço e a Mansherry traz cartas de volta
+  (se ela estiver no local removido, só as que estão na frente dela; nunca a si mesma nem cartas viradas). O Jozu não
+  volta sozinho.
 - **F8. Zou:** começa a trocar de lugar no turno seguinte ao que apareceu.
 - **F9. Sunny, Dragon e Law:** "mover" sempre leva para **outro** local com espaço; se não houver
   espaço em nenhum, a carta fica.

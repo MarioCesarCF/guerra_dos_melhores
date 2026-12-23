@@ -43,6 +43,9 @@ nas áreas disputadas.
 - **Limite de espaço.** Cada local comporta no máximo 4 cartas de cada jogador.
 - **Mover cartas.** Quando o jogador escolhe o destino, só pode escolher locais com espaço. Quando o
   destino é aleatório, só entram no sorteio locais com espaço.
+- **Ordem no local.** As cartas ficam na ordem em que chegaram ao local; a que é movida ocupa o
+  próximo espaço livre (num local com uma carta, o segundo). Quando várias são destruídas juntas, é nessa ordem.
+- **Carta virada destruída.** Não volta de jeito nenhum, nem com Brook, Blueno ou Mansherry.
 - **Destruída e descartada.** Destruída sai do campo; descartada sai da mão ou do deck. As duas vão
   para a mesma pilha de descarte. A carta descartada é revelada aos dois jogadores.
 - **Poder negativo.** O Poder pode ficar negativo. As cartas que impedem redução de Poder (Jozu,
@@ -83,7 +86,7 @@ oponente".
 | Chopper / Rumble Ball | A Rumble Ball só tem efeito com o seu Chopper em campo (qualquer local). Ela transforma o seu Chopper em Monster Point; o do oponente não muda. |
 | Crocodile | Enche de Areia os espaços vazios dos dois lados do local. |
 | Law | Com o Law em campo, cada carta revelada (dos dois jogadores) faz o Ao Revelar e depois é movida para um local aleatório com espaço. O próprio Law não se move. |
-| Big Mom | Remove um dos outros locais: as cartas dele são destruídas e ele deixa de contar (a mesa fica com 2 locais). Com 2 locais, quem vence os 2 ganha; 1 a 1 ou os 2 empatados vão para a soma total do Poder. |
+| Big Mom | Remove um dos outros locais: todas as cartas dele contam como destruídas (quem reage a ser destruído reage) e ele deixa de contar (a mesa fica com 2 locais). Com 2 locais, quem vence os 2 ganha; 1 a 1 ou os 2 empatados vão para a soma total do Poder. |
 | Onigashima | No fim do 4º turno vira Ruínas e as cartas dele são destruídas, mas o local continua contando para a vitória. |
 | Roger | A partida passa a ter 7 turnos, mesmo sem comprar o One Piece. No 7º turno a energia é 7. |
 | Doflamingo | Se o lado dele estiver cheio, não puxa nada. |
@@ -95,7 +98,7 @@ oponente".
 | Wapol, Rebeca | Afetam os dois lados do local, inclusive as suas cartas. |
 | Baby 5 | Destrói uma carta de qualquer lado, menos ela mesma. Se a carta sorteada não puder ser destruída, o efeito falha. |
 | Shirahoshi | O Rei dos Mares entra no mesmo local. |
-| Mansherry | A carta destruída volta para o mesmo local, inclusive tokens, sem limite de voltas. |
+| Mansherry | A carta destruída volta para o mesmo local, inclusive tokens, sem limite de voltas. Ela nunca salva a si mesma nem cartas ainda viradas. |
 | Cavendish | O +4 do 5º turno dura até o fim da partida. |
 | Cracker | Cria o Soldado Biscoito só do lado dele; com o local cheio, não cria. |
 | Carrot, Garp | Contam cartas dos dois jogadores. |
@@ -129,7 +132,9 @@ oponente".
 | Thriller Bark | A primeira carta é revelada (com Ao Revelar) e depois destruída. |
 | Yamato | Conta todas as cartas do oponente no local, inclusive as viradas. |
 | Mansherry | A carta volta com os bônus e reduções que tinha, e ganha +2. |
-| Big Mom | As cartas do local removido são destruídas mesmo com Bartolomeo ou Jozu. |
+| Big Mom | As cartas do local removido são destruídas mesmo com Bartolomeo ou Jozu, uma a uma, na ordem em que estão no local. O Jozu não volta sozinho, só com a Mansherry. |
+| Big Mom com Brook ou Blueno | Eles vão para outro local aleatório com espaço, com o bônus de sempre; sem espaço, ficam destruídos. |
+| Big Mom com Mansherry | As cartas destruídas do dono voltam em outro local aleatório com espaço, com +2. Se a Mansherry estiver no local removido, só salva as que estão na frente dela. |
 | Zou | Começa a trocar no turno seguinte ao que apareceu. |
 | Mover (Sunny, Dragon, Law, Blueno) | Sempre para outro local com espaço; sem espaço, a carta fica. |
 | Brook com Mansherry | O Brook volta num local aleatório. |

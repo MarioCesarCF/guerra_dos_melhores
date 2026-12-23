@@ -206,7 +206,7 @@ function avancar(e: Estado, quadro: Estado, novos: Evento[], k: number): boolean
     case 'descartou': Object.assign(c, { zona: 'descarte', local: null }); break
     case 'moveu':
       if (ev.para < 0) Object.assign(c, { zona: 'mao', local: null, revelada: false, custoMod: quadro.cartas[ev.uid]!.custoMod })
-      else Object.assign(c, { local: ev.para, dono: quadro.cartas[ev.uid]!.dono })
+      else Object.assign(c, { local: ev.para, dono: quadro.cartas[ev.uid]!.dono, ordem: quadro.cartas[ev.uid]!.ordem })
       break
     case 'poder': c.mods.push({ tipo: 'soma', valor: ev.valor, origem: '' }); break
     case 'transformou': Object.assign(c, { cartaId: ev.em, mods: [], custoFixo: null }); break

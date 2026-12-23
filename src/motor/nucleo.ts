@@ -82,7 +82,7 @@ export function capacidade(e: Estado, local: number): number {
   return efeitoDoLocal(e, local, 'coliseu') ? 1 : 4
 }
 
-/** Cartas no campo num local (reveladas ou não), em ordem de entrada. */
+/** Cartas no campo num local (reveladas ou não), em ordem de chegada ao local. */
 export function noLocal(e: Estado, local: number, lado?: Lado): CartaInst[] {
   return Object.values(e.cartas)
     .filter((c) => c.zona === 'campo' && c.local === local && (lado === undefined || c.dono === lado))
@@ -98,7 +98,7 @@ export function visiveis(e: Estado, local?: number, lado?: Lado): CartaInst[] {
 }
 
 export function espacos(e: Estado, local: number, lado: Lado): number {
-  if (!localAtivo(e, local)) return 0
+  if (!localAtivo(e, local) || e.locais[local]!.caindo) return 0
   return capacidade(e, local) - noLocal(e, local, lado).length
 }
 

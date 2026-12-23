@@ -173,6 +173,19 @@ describe('roteiro da revelação', () => {
     expect(sonsDoPasso(p.novos, p.anim.palco).map((x) => x.som)).toEqual(['trovao'])
   })
 
+  it('local removido: ele afunda primeiro e só depois as cartas que voltam aparecem', () => {
+    const e = cena()
+    e.locais[2]!.removido = true
+    const brook = noCampo(e, 'brook', 1, 1)
+    noCampo(e, 'koby', 1, 1)
+    const { antes, quadros } = turno(e, [[naMao(e, 0, 'big-mom'), 0]])
+    const passos = montarPassos(antes, quadros)
+    const cai = passos.findIndex((x) => x.novos.some((ev) => ev.t === 'localRemovido'))
+    expect(passos[cai]!.anim.palco).toEqual([])
+    expect(passos[cai + 1]!.anim.palco).toMatchObject([{ uid: brook, efeito: 'invoca' }])
+    expect(passos.slice(cai).flatMap((x) => x.anim.palco)).toHaveLength(1)
+  })
+
   it('partidas inteiras: nenhum evento se perde, os passos cabem no ritmo e o motor não é alterado', () => {
     for (let seed = 1; seed <= 25; seed++) {
       let e = criarPartida({ seed, decks: [sortearDeck(seed), sortearDeck(seed + 100)] })

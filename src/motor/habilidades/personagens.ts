@@ -147,10 +147,14 @@ registrar('big-mom', {
     const opcoes = locaisAtivos(ctx.e).filter((i) => i !== c.local)
     const alvo = ctx.localAleatorio(c.dono, opcoes, c.cartaId)
     if (alvo === null) return
-    // Remove primeiro, para que nada (Brook, Mansherry) volte para este local.
-    ctx.e.locais[alvo]!.removido = true
-    for (const o of noLocal(ctx.e, alvo)) destruir(ctx, o, { forcar: true })
+    // Uma a uma, na ordem em que estão no local, com as habilidades ainda valendo: Brook, Blueno e as cartas
+    // salvas pela Mansherry vão para outro local (nada entra no que está caindo).
+    const l = ctx.e.locais[alvo]!
+    l.caindo = true
     ctx.e.log.push({ t: 'localRemovido', local: alvo })
+    for (const o of noLocal(ctx.e, alvo)) destruir(ctx, o, { forcar: true })
+    delete l.caindo
+    l.removido = true
   },
 })
 

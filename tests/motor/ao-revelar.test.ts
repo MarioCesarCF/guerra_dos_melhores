@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { aplicar, custo } from '../../src/motor'
 import { cena, de, joga, p } from './cena'
-import { naMao, noCampo, noDeck, turno } from './util'
+import { noLocal } from '../../src/motor/nucleo'
+import { ateTurno, naMao, noCampo, noDeck, turno } from './util'
 
 describe('Ao Revelar: Poder e alvos', () => {
   it('Sanji: +1 às suas cartas nos outros locais', () => {
@@ -338,6 +339,106 @@ describe('Ao Revelar: mover, roubar e transformar', () => {
     const [s] = joga(e, 0, 'big-mom', 0)
     expect(s.locais.filter((l) => l.removido)).toHaveLength(1)
     expect([de(s, a).zona, de(s, b).zona].filter((z) => z === 'descarte')).toHaveLength(1)
+  })
+
+  describe('Big Mom: as cartas do local removido contam como destruídas', () => {
+    /** Só o local 1 pode ser removido: o 2 já saiu. Sobra o 0, onde a Big Mom entra. */
+    const mesa = () => {
+      const e = cena()
+      e.locais[2]!.removido = true
+      return e
+    }
+
+    it('Brook e Blueno voltam em outro local; Jozu não volta sozinho', () => {
+      const e = mesa()
+      const brook = noCampo(e, 1, 'brook', 1)
+      const blueno = noCampo(e, 1, 'blueno', 1)
+      const jozu = noCampo(e, 1, 'jozu', 1)
+      const [s] = joga(e, 0, 'big-mom', 0)
+      expect(s.locais[1]).toMatchObject({ removido: true })
+      expect(s.locais[1]).not.toHaveProperty('caindo')
+      expect(de(s, brook)).toMatchObject({ zona: 'campo', local: 0 })
+      expect(p(s, brook)).toBe(6)
+      expect(de(s, blueno)).toMatchObject({ zona: 'campo', local: 0 })
+      expect(p(s, blueno)).toBe(6)
+      expect(de(s, jozu).zona).toBe('descarte')
+    })
+
+    it('sem espaço nos outros locais, ninguém volta', () => {
+      const e = mesa()
+      for (let i = 0; i < 4; i++) noCampo(e, 1, 'oars', 0)
+      const uids = ['brook', 'blueno', 'alvida'].map((id) => noCampo(e, 1, id, 1))
+      const [s] = joga(e, 0, 'big-mom', 0)
+      expect(uids.map((u) => de(s, u).zona)).toEqual(['descarte', 'descarte', 'descarte'])
+    })
+
+    it('Mansherry em outro local traz de volta as cartas do dono, inclusive o Jozu, com +2', () => {
+      const e = mesa()
+      noCampo(e, 1, 'mansherry', 0)
+      const jozu = noCampo(e, 1, 'jozu', 1)
+      const doOutro = noCampo(e, 0, 'oars', 1)
+      const [s] = joga(e, 0, 'big-mom', 0)
+      expect(de(s, jozu)).toMatchObject({ zona: 'campo', local: 0 })
+      expect(p(s, jozu)).toBe(8)
+      expect(de(s, doOutro).zona).toBe('descarte')
+    })
+
+    it('Mansherry no local removido salva só quem entrou antes dela, e nunca a si mesma', () => {
+      const e = mesa()
+      const antes = noCampo(e, 1, 'alvida', 1)
+      const mansherry = noCampo(e, 1, 'mansherry', 1)
+      const depois = noCampo(e, 1, 'alvida', 1)
+      const [s] = joga(e, 0, 'big-mom', 0)
+      expect([antes, mansherry, depois].map((u) => de(s, u).zona)).toEqual(['campo', 'descarte', 'descarte'])
+    })
+
+    it('carta movida para o local depois da Mansherry fica atrás dela e não é salva', () => {
+      const e = mesa()
+      const koby = noCampo(e, 1, 'koby', 0) // entrou em campo antes da Mansherry
+      const antes = noCampo(e, 1, 'alvida', 1)
+      noCampo(e, 1, 'mansherry', 1)
+      const s1 = aplicar(e, { tipo: 'mover', jogador: 1, uid: koby, local: 1 })
+      const s2 = turno(s1)
+      expect(de(s2, koby).local).toBe(1)
+      const [s] = joga(s2, 0, 'big-mom', 0)
+      expect([koby, antes].map((u) => de(s, u).zona)).toEqual(['descarte', 'campo'])
+    })
+
+    it('carta ainda virada não volta, nem com a Mansherry', () => {
+      for (const estado of [{ revelada: false }, { oculta: true }]) {
+        const e = mesa()
+        noCampo(e, 1, 'mansherry', 0)
+        const uids = ['alvida', 'brook', 'blueno'].map((id) => noCampo(e, 1, id, 1))
+        for (const u of uids) Object.assign(de(e, u), estado)
+        const [s] = joga(e, 0, 'big-mom', 0)
+        expect(uids.map((u) => de(s, u).zona)).toEqual(['descarte', 'descarte', 'descarte'])
+      }
+    })
+
+    it('Ivankov destruído com o local dá +2 às outras cartas do dono', () => {
+      const e = mesa()
+      const a = noCampo(e, 1, 'oars', 0)
+      noCampo(e, 1, 'ivankov', 1)
+      const era = p(e, a)
+      const [s] = joga(e, 0, 'big-mom', 0)
+      expect(p(s, a)).toBe(era + 2)
+    })
+  })
+
+  it('Onigashima: a movida ocupa o próximo espaço; a Mansherry salva as duas da frente, morre, e elas não morrem de novo', () => {
+    const e = cena(['onigashima', 'ruinas', 'ruinas'])
+    const koby = noCampo(e, 1, 'koby', 1)
+    const primeira = noCampo(e, 1, 'alvida', 0)
+    let s = turno(aplicar(e, { tipo: 'mover', jogador: 1, uid: koby, local: 0 }))
+    expect(noLocal(s, 0, 1).map((c) => c.uid)).toEqual([primeira, koby]) // 2ª posição
+    const mansherry = noCampo(s, 1, 'mansherry', 0)
+    expect(noLocal(s, 0, 1).map((c) => c.uid)).toEqual([primeira, koby, mansherry])
+    const poderes = [p(s, primeira), p(s, koby)]
+    s = ateTurno(s, 5)
+    expect(s.locais[0]!.cartaId).toBe('ruinas')
+    expect(noLocal(s, 0, 1).map((c) => c.uid)).toEqual([primeira, koby])
+    expect([p(s, primeira), p(s, koby)]).toEqual(poderes.map((x) => x + 2)) // voltaram uma vez só
+    expect(de(s, mansherry).zona).toBe('descarte')
   })
 
   it('Kuma: mãos voltam ao deck; oponente compra mão−1 e o dono compra mão+1', () => {

@@ -113,6 +113,7 @@ export function mover(ctx: Ctx, c: CartaInst, para: number): boolean {
   if (c.zona !== 'campo' || c.local === null || c.local === para || !podeEntrar(ctx.e, para, c.dono)) return false
   const de = c.local
   c.local = para
+  c.ordem = ctx.e.proximaOrdem++ // vai para o fim da fila do novo local
   log(ctx, { t: 'moveu', uid: c.uid, de, para })
   // Carrot: +2 a cada carta que chega ao local dela (dos dois jogadores)
   for (const k of visiveis(ctx.e, para)) {
@@ -141,12 +142,16 @@ export function indestrutivel(ctx: Ctx, c: CartaInst): boolean {
   return visiveis(ctx.e, c.local!, c.dono).some((b) => b.cartaId === 'bartolomeo' && ativa(ctx.e, b))
 }
 
-/** Destrói uma carta do campo. Devolve false se ela resistiu (protegida ou Blueno). */
+/**
+ * Destrói uma carta do campo. Devolve false se ela resistiu (protegida ou Blueno).
+ * `forcar` ignora Jozu e Bartolomeo (Big Mom); o que acontece ao ser destruída vale igual.
+ */
 export function destruir(ctx: Ctx, c: CartaInst, opcoes: { forcar?: boolean } = {}): boolean {
   if (c.zona !== 'campo' || c.local === null) return false
   if (!opcoes.forcar && indestrutivel(ctx, c)) return false
   const estavaAtiva = ativa(ctx.e, c)
-  if (!opcoes.forcar && c.cartaId === 'blueno' && estavaAtiva) {
+  const estavaVirada = !c.revelada || c.oculta
+  if (c.cartaId === 'blueno' && estavaAtiva) {
     if (moverAleatorio(ctx, c, c.dono, 'blueno')) {
       somar(ctx, c, 2, 'blueno')
       return false
@@ -167,11 +172,17 @@ export function destruir(ctx: Ctx, c: CartaInst, opcoes: { forcar?: boolean } = 
     h.aoSerDestruida(ctx, c, local, poderAntes)
     return true
   }
-  // Mansherry: a carta destruída do dono volta ao mesmo local com +2 (sem limite)
+  // Mansherry: a carta destruída do dono volta ao mesmo local com +2 (sem limite). Se a Big Mom está
+  // removendo o local, volta em outro, aleatório. Carta ainda virada não volta de jeito nenhum.
+  if (estavaVirada) return true
   const mansherry = visiveis(ctx.e, undefined, c.dono).find((m) => m.cartaId === 'mansherry' && ativa(ctx.e, m))
-  if (mansherry && podeEntrar(ctx.e, local, c.dono)) {
-    voltarAoCampo(ctx, c, local)
-    somar(ctx, c, 2, 'mansherry')
+  if (mansherry) {
+    const livres = (ctx.e.locais[local]!.caindo ? locaisAtivos(ctx.e) : [local]).filter((i) => podeEntrar(ctx.e, i, c.dono))
+    const volta = ctx.localAleatorio(c.dono, livres, 'mansherry')
+    if (volta !== null) {
+      voltarAoCampo(ctx, c, volta)
+      somar(ctx, c, 2, 'mansherry')
+    }
   }
   return true
 }

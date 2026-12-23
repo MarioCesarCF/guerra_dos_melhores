@@ -14,7 +14,7 @@ export type CartaInst = {
   zona: Zona
   /** índice em `Estado.locais` quando está no campo */
   local: number | null
-  /** ordem global de entrada no campo (desempata quem age primeiro) */
+  /** ordem global de chegada ao local, jogada ou movida (posição nele e quem age primeiro) */
   ordem: number
   revelada: boolean
   /** cartas do Smoker: no campo, viradas, até o fim da partida */
@@ -40,6 +40,8 @@ export type LocalInst = {
   posicao: number
   revelado: boolean
   removido: boolean
+  /** a Big Mom está destruindo este local: as cartas ainda estão nele, mas nada mais entra */
+  caindo?: boolean
 }
 
 export type Jogada =
