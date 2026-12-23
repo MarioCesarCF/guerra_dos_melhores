@@ -249,7 +249,7 @@ de 12 personagens; os decks fixos entram em `src/dados/decks.ts` (`DECKS_FIXOS`)
 cada jogador do seu lado no online e lista das cartas do deck com onde cada uma está.
 
 **Fase 3.5, limites.** Plano em `planos/fase-3.5-animacoes-sons.md`. A animação e o som só reagem aos eventos que o motor já emite; nenhuma regra muda.
-Sons de licença livre ou gerados por código (o repositório é público: nada de áudio do anime), leves e
+Sons e músicas de licença livre ou gerados por código (o repositório é público: nada de áudio nem melodia do anime), leves e
 no precache. O celular só libera áudio depois do primeiro toque.
 
 ## 8. Riscos

@@ -6,7 +6,7 @@ export type Onde = 'mao' | 'campo' | 'deck' | 'cemiterio' | 'fora'
 
 /** Nomes na tela. Trocar aqui muda em todo lugar da lista. */
 export const NOME_ONDE: Record<Onde, string> = {
-  deck: 'Deck', mao: 'Mão', campo: 'Campo', cemiterio: 'Cemitério', fora: 'Fora da partida',
+  deck: 'Porão', mao: 'Tripulação', campo: 'Convés', cemiterio: 'Fundo do Mar', fora: 'Fora da partida',
 }
 
 export type ItemDeck = { uid: string; cartaId: string; nome: string; onde: Onde; nota: string | null }

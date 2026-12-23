@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { cartasDo, deckSorteado } from '../../dados/decks'
 import type { Conexao } from '../../online/firebase'
@@ -10,6 +10,7 @@ import { Escolha } from '../Escolha'
 import { Fim } from '../Fim'
 import { Planejamento } from '../Planejamento'
 import { Revelacao } from '../Revelacao'
+import { tocar } from '../som'
 import { Lobby } from './Lobby'
 import { useSala } from './useSala'
 
@@ -28,6 +29,14 @@ const MOTIVOS: Record<Extract<Visao, { fase: 'encerrada' }>['motivo'], string> =
   ausencia: 'Um dos jogadores ficou muito tempo fora.',
   versao: 'O jogo foi atualizado no meio da partida.',
   'desistencia-dupla': 'Os dois desistiram ao mesmo tempo.',
+}
+
+/** Toca quando o oponente confirma e só falta você. */
+function AvisoSonoro({ confirmou }: { confirmou: boolean }) {
+  useEffect(() => {
+    if (confirmou) tocar('aviso')
+  }, [confirmou])
+  return null
 }
 
 export function PartidaOnline({ conexao: c, codigo, onInicio, onSair, onPerdida }: Props) {
@@ -135,6 +144,7 @@ export function PartidaOnline({ conexao: c, codigo, onInicio, onSair, onPerdida 
   const jogando = v.fase === 'planejando' || v.fase === 'aguardando' || v.fase === 'escolhendo'
   return (
     <div className="online">
+      <AvisoSonoro confirmou={v.fase === 'planejando' && v.oponenteConfirmou} />
       {!conectado ? (
         <div className="faixa-conexao" role="status">Sem conexão. Reconectando…</div>
       ) : jogando && oponente !== 'presente' ? (

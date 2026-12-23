@@ -1,10 +1,11 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { lerSalaSalva } from './online/armazenamento'
 import { codigoDoLink } from './online/codigo'
 import { Menu } from './ui/Menu'
 import { Partida } from './ui/Partida'
 import { apagar, ler, salvar } from './ui/persistencia'
 import { novaSessao } from './ui/sessao'
+import { aoMudarVisibilidade, liberar } from './ui/som'
 import type { Configuracao, Sessao } from './ui/sessao'
 import { sortearDeck } from './dados/decks'
 
@@ -34,6 +35,17 @@ export function App() {
   const [salva, setSalva] = useState<Sessao | null>(() => ler())
   const [sessao, setSessao] = useState<Sessao | null>(null)
   const [ultima, setUltima] = useState<Configuracao | null>(null)
+
+  useEffect(() => {
+    window.addEventListener('pointerup', liberar)
+    window.addEventListener('keydown', liberar)
+    document.addEventListener('visibilitychange', aoMudarVisibilidade)
+    return () => {
+      window.removeEventListener('pointerup', liberar)
+      window.removeEventListener('keydown', liberar)
+      document.removeEventListener('visibilitychange', aoMudarVisibilidade)
+    }
+  }, [])
 
   const mudar = (s: Sessao) => {
     setSessao(s)

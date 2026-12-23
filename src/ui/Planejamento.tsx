@@ -6,11 +6,13 @@ import { localAtivo } from '../motor/nucleo'
 import { DetalheCarta } from './DetalheCarta'
 import type { Alvo } from './DetalheCarta'
 import { Depuracao } from './Depuracao'
+import { BotoesDeSom } from './BotoesDeSom'
 import { Mao } from './Mao'
 import { Mesa } from './Mesa'
 import { nomeLocalVisivel } from './arte'
 import { ListaDeck } from './ListaDeck'
 import type { Verso } from './sessao'
+import { tocar } from './som'
 
 type Props = {
   estado: Estado
@@ -54,7 +56,9 @@ export function Planejamento({ estado: e, eu, nomes, versos, onAcao, onConfirmar
     }
   }
   const jogar = (uid: string, local: number) => {
-    if (tentar(() => onAcao({ tipo: 'jogar', jogador: eu, uid, local }))) setSelecionada(null)
+    if (!tentar(() => onAcao({ tipo: 'jogar', jogador: eu, uid, local }))) return
+    tocar('pousar')
+    setSelecionada(null)
   }
 
   const carta = arrastando ?? selecionada
@@ -136,6 +140,7 @@ export function Planejamento({ estado: e, eu, nomes, versos, onAcao, onConfirmar
         <div className="modal" onClick={() => setMenu('fechado')}>
           <div className="detalhe" onClick={(ev) => ev.stopPropagation()}>
             <h2>Menu</h2>
+            <BotoesDeSom />
             <div className="acoes coluna-acoes">
               <button onClick={() => setMenu('log')}>Log da partida</button>
               {onInicio && <button onClick={onInicio}>Ir para o início (a sala continua)</button>}

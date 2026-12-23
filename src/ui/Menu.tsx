@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { cartasDo, deckSorteado, novaSeed } from '../dados/decks'
 import type { EscolhaDeck } from '../dados/decks'
+import { BotoesDeSom } from './BotoesDeSom'
 import { ConfigJogador } from './ConfigJogador'
 import type { Configuracao, Verso } from './sessao'
 
@@ -22,6 +23,7 @@ export function Menu({ podeContinuar, onContinuar, onIniciar, sala, onOnline }: 
   return (
     <main className="menu">
       <h1>Guerra dos Melhores</h1>
+      <BotoesDeSom />
       <button className="primario grande" onClick={onOnline}>{sala ? `Voltar para a sala ${sala}` : 'Jogar online'}</button>
 
       <h2 className="divisor">No mesmo celular</h2>
