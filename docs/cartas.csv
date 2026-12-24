@@ -21,7 +21,7 @@ ace,Portgas D. Ace,personagem,ao_revelar,2,3,"Ao Revelar: Compre uma carta e ela
 crocodile,Crocodile,personagem,ao_revelar,3,5,"Ao Revelar: Preencha todos os espaços vazios neste local com Areia.",,crocodile.png
 law,Trafalgar D. Law,personagem,constante,1,3,"Constante: Após revelar, todas as cartas são movidas para locais aleatórios.",,law.png
 big-mom,Big Mom,personagem,ao_revelar,4,6,"Ao Revelar: Destrói um dos outros locais (aleatoriamente).",,big-mom.png
-kuma,Bartholomew Kuma,personagem,ao_revelar,5,7,"Ao Revelar: Embaralha as cartas da mão de cada jogador no deck; depois o oponente compra a quantidade que tinha na mão -1 e você compra a quantidade que tinha +1.",,kuma.png
+kuma,Bartholomew Kuma,personagem,ao_revelar,4,6,"Ao Revelar: Embaralha as cartas da mão de cada jogador no deck; depois o oponente compra a quantidade que tinha na mão -1 e você compra a quantidade que tinha +1.",,kuma.png
 kizaru,Almirante Kizaru,personagem,ao_revelar,4,4,"Ao Revelar: Descarta a carta do topo do deck do oponente e recebe Poder igual ao dela.",,kizaru.png
 caesar,Caesar Clown,personagem,constante,2,5,"Constante: Todas as outras cartas neste local tem -1 de Poder.",,caesar.png
 arlong,Arlong,personagem,ao_revelar,2,4,"Ao Revelar: Embaralha 2 Homens Peixe no deck do seu oponente.",,arlong.png
