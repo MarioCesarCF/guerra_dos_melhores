@@ -20,6 +20,7 @@ export function descrever(e: Estado, ev: Evento, nomes: [string, string]): strin
     case 'criou': return `${carta(ev.uid)} entrou em jogo`
     case 'poder': return `${carta(ev.uid)} ${ev.valor >= 0 ? '+' : ''}${ev.valor} de Poder`
     case 'transformou': return `${carta(ev.uid)} virou ${nomeCarta(ev.em)}`
+    case 'mirou': return `${nomeCarta(ev.carta)} mirou em ${ev.alvos.map(carta).join(' e ')}`
     case 'comprou': return null
     case 'localRemovido': return `${local(ev.local)} saiu da partida`
     case 'trocouLocais': return `${local(ev.a)} e ${local(ev.b)} trocaram de lugar`
@@ -30,5 +31,6 @@ export function descrever(e: Estado, ev: Evento, nomes: [string, string]): strin
 
 /** Uids que o evento destaca na mesa. */
 export function uidDoEvento(ev: Evento): string | null {
+  if (ev.t === 'mirou') return ev.de
   return 'uid' in ev ? ev.uid : null
 }

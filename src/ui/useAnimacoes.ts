@@ -4,7 +4,11 @@ import type { RefObject } from 'react'
 import { DESTINO, PALCO_MS } from './animacoes'
 import type { Animacao, EfeitoCarta, EfeitoPalco } from './animacoes'
 import { ASSINATURA, particulas } from './assinaturas'
+import type { Assinatura, Particula } from './assinaturas'
+import { GOLPE, IMPACTO_MS, PREPARA_MS, VOA_MS, trajeto } from './golpes'
+import type { Reacao } from './golpes'
 
+type Area = { x: number; y: number; width: number; height: number }
 type Quadros = { ms: number; k: Keyframe[]; ritmo?: string }
 
 const VIRAR: Quadros = {
@@ -102,6 +106,7 @@ const FLUTUAR: Quadros = {
 
 /** "Reduzir movimento": só esmaece. */
 const SURGIR: Quadros = { ms: 250, k: [{ opacity: 0.2 }, { opacity: 1 }] }
+const PISCAR: Quadros = { ms: 400, k: [{ opacity: 1 }, { opacity: 0.4 }, { opacity: 1 }] }
 const SUMIR: Quadros = { ms: 400, k: [{ opacity: 1 }, { opacity: 0 }] }
 
 const ESCONDER: Keyframe[] = [{ opacity: 0 }, { opacity: 0 }]
@@ -128,6 +133,22 @@ const ASSINATURA_LOCAL_MS = 1500
 /** "Reduzir movimento": no lugar das partículas, só um brilho na cor da carta. */
 const BRILHAR: Keyframe[] = [{ opacity: 0 }, { opacity: 0.8, offset: 0.4 }, { opacity: 0 }]
 
+/** A carta toma impulso antes de soltar o golpe. */
+const IMPULSO: Quadros = {
+  ms: PREPARA_MS + 200,
+  k: [{ transform: 'none', zIndex: 5 }, { transform: 'scale(0.9)', zIndex: 5, offset: 0.35 }, { transform: 'scale(1.18)', zIndex: 5, offset: 0.6 }, { transform: 'none', zIndex: 5 }],
+}
+const REACAO: Record<Exclude<Reacao, 'puxa'>, Quadros> = {
+  treme: {
+    ms: 450,
+    k: [
+      { transform: 'none', filter: 'brightness(1)' }, { transform: 'translateX(-6px) rotate(-5deg)', filter: 'brightness(2.2)' }, { transform: 'translateX(6px) rotate(5deg)', filter: 'brightness(1.4)' },
+      { transform: 'translateX(-4px) rotate(-3deg)' }, { transform: 'translateX(3px) rotate(2deg)' }, { transform: 'none', filter: 'brightness(1)' },
+    ],
+  },
+  pulsa: { ms: 450, k: [{ transform: 'none', filter: 'brightness(1)' }, { transform: 'scale(1.15)', filter: 'brightness(1.6)' }, { transform: 'none', filter: 'brightness(1)' }] },
+}
+
 const reduzido = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 
 export function useAnimacoes(raiz: RefObject<HTMLElement | null>, anim: Animacao | undefined): void {
@@ -146,10 +167,8 @@ export function useAnimacoes(raiz: RefObject<HTMLElement | null>, anim: Animacao
       ativas.push(alvo.animate(k, { duration: ms, delay, easing: ritmo, fill: 'backwards' }))
     }
 
-    /** Solta o efeito da carta em cima de `pai`, na área `r` (relativa a ele). */
-    const assinar = (pai: Element | null, r: { x: number; y: number; width: number; height: number }, cartaId: string, delay: number, ms = ASSINATURA_MS) => {
-      const assinatura = ASSINATURA[cartaId]
-      if (!pai || !assinatura) return
+    /** Solta um efeito em cima de `pai`, na área `r` (relativa a ele). `voando` são projéteis já posicionados nela. */
+    const soltar = (pai: Element, r: Area, assinatura: Assinatura, delay: number, ms: number, voando?: Particula[]) => {
       const camada = document.createElement('div')
       camada.className = 'assinatura'
       camada.setAttribute('aria-hidden', 'true')
@@ -159,18 +178,23 @@ export function useAnimacoes(raiz: RefObject<HTMLElement | null>, anim: Animacao
         i.className = `p-${forma}`
         i.style.setProperty('--cor', cor)
         camada.append(i)
-        ativas.push(i.animate(k, { duration, delay: delay + atraso, easing: 'linear', fill: 'backwards' }))
+        // sem `fill`: antes da hora vale o CSS, que deixa a partícula invisível
+        ativas.push(i.animate(k, { duration, delay: delay + atraso, easing: 'linear' }))
         return i
       }
-      por('brilho', assinatura.cores[0], BRILHAR, ms, 0)
+      if (!voando) por('brilho', assinatura.cores[0], BRILHAR, ms, 0)
       if (!calmo) {
-        for (const p of particulas(assinatura, r.width, r.height, ms)) {
+        for (const p of voando ?? particulas(assinatura, r.width, r.height, ms)) {
           const i = por(p.forma, p.cor, p.k, p.ms, p.atraso)
           Object.assign(i.style, { left: `${p.x}px`, top: `${p.y}px`, width: `${p.larg}px`, height: `${p.alt}px` })
         }
       }
       pai.append(camada)
       copias.push(camada)
+    }
+    const assinar = (pai: Element, r: Area, cartaId: string, delay: number, ms = ASSINATURA_MS) => {
+      const assinatura = ASSINATURA[cartaId]
+      if (assinatura) soltar(pai, r, assinatura, delay, ms)
     }
     const daMesa = el.getBoundingClientRect()
     const naMesa = (r: DOMRect) => ({ x: r.left - daMesa.left, y: r.top - daMesa.top, width: r.width, height: r.height })
@@ -308,6 +332,28 @@ export function useAnimacoes(raiz: RefObject<HTMLElement | null>, anim: Animacao
         // `offset*` ignora o voo da carta, que já começou
         assinar(grande, { x: 0, y: 0, width: grande.offsetWidth, height: grande.offsetHeight }, cartaId, PALCO_MS.invoca * CHEGA)
       } else if (r && efeito) assinar(el, naMesa(r), cartaId, (FACE_MS[efeito] ?? 0) + (anim.atrasos[uid] ?? 0))
+    }
+    for (const { de, carta, alvos } of anim.golpes) {
+      const golpe = GOLPE[carta]!
+      const origem = agora.get(de)
+      if (!origem) continue
+      const daCarta = (uid: string) => el.querySelector(`[data-uid="${uid}"]`)
+      const centro = (r: Area) => ({ x: r.x + r.width / 2, y: r.y + r.height / 2 })
+      const o = centro(naMesa(origem))
+      rodar(daCarta(de), IMPULSO, PISCAR)
+      for (const uid of alvos) {
+        const r = agora.get(uid)
+        if (!r) continue
+        const area = naMesa(r)
+        const a = centro(area)
+        soltar(el, { x: 0, y: 0, width: daMesa.width, height: daMesa.height }, golpe.impacto, PREPARA_MS, VOA_MS, trajeto(golpe, o, a, origem.width))
+        soltar(el, area, golpe.impacto, PREPARA_MS + VOA_MS, IMPACTO_MS)
+        const puxao = { x: (o.x - a.x) * 0.15, y: (o.y - a.y) * 0.15 }
+        const reacao: Quadros = golpe.reacao === 'puxa'
+          ? { ms: IMPACTO_MS, k: [{ transform: 'none', zIndex: 5 }, { transform: `translate(${puxao.x}px, ${puxao.y}px) rotate(4deg)`, zIndex: 5 }] }
+          : REACAO[golpe.reacao]
+        rodar(daCarta(uid), reacao, PISCAR, PREPARA_MS + VOA_MS)
+      }
     }
     for (const c of el.querySelectorAll('.afundando')) rodar(c, AFUNDAR, SUMIR)
 

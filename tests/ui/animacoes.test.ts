@@ -38,7 +38,7 @@ describe('tabela', () => {
 })
 
 describe('roteiro da revelação', () => {
-  it('primeiro a carta vira, depois a destruída aparece no centro', () => {
+  it('a carta vira, atinge o alvo e só então a destruída aparece no centro', () => {
     const e = cena()
     noCampo(e, 'jozu', 1, 0)
     const alvo = noCampo(e, 'koby', 1, 0)
@@ -52,8 +52,10 @@ describe('roteiro da revelação', () => {
     expect(passos[k]!.novos).toEqual([{ t: 'revelou', uid: boa }])
     expect(passos[k]!.anim.cartas[boa]).toBe('vira')
     expect(passos[k]!.estado.cartas[alvo]!.zona).toBe('campo')
-    expect(passos[k + 1]!.anim.palco).toEqual([{ uid: alvo, dono: 1, efeito: 'destroi', de: 'campo', virada: false }])
-    expect(passos[k + 1]!.anim.saidas).toEqual([])
+    expect(passos[k + 1]!.anim.golpes).toEqual([{ de: boa, carta: 'boa-hancock', alvos: [alvo] }])
+    expect(passos[k + 1]!.anim.palco).toEqual([])
+    expect(passos[k + 2]!.anim.palco).toEqual([{ uid: alvo, dono: 1, efeito: 'destroi', de: 'campo', virada: false }])
+    expect(passos[k + 2]!.anim.saidas).toEqual([])
   })
 
   it('descarte mostra a carta e de quem é', () => {

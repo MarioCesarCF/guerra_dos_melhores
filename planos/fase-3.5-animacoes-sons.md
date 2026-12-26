@@ -121,5 +121,16 @@ Ao aparecer (revelada, criada, transformada ou invocada), cada carta, token e lo
 - Os tempos da revelação não mudaram: o efeito cabe no passo que já existia. O motor também não mudou.
 - Carta virada ou escondida pelo Smoker não solta efeito. "Reduzir movimento" mostra só um brilho na cor da carta.
 - Carta nova no CSV sem assinatura faz o teste falhar.
-- Fora do escopo: efeito que sai da carta e atinge o alvo (o motor não registra quem causou cada evento).
+- [ ] Assistir nos celulares, inclusive no mais fraco.
+
+## Golpes que atingem o alvo (2026-12-26)
+
+Zoro, Boa Hancock, Akainu, Usopp, Shu, Pudding, Nami, Doflamingo, Franky, Oden e Baby 5 lançam algo que voa até cada alvo e estoura
+nele. Só depois vem o efeito (destruir, perder Poder, mudar de lado).
+
+- O motor ganhou o evento `mirou` (quem, com qual carta, em quem), gravado onde os alvos são sorteados. Nenhuma regra mudou, mas a
+  versão do motor sim: no online, os dois celulares precisam estar atualizados.
+- O que voa, a cor e a reação do alvo estão em `GOLPE`, em `src/ui/golpes.ts`.
+- Cada golpe é uma cena de 1,25 s a mais. Sem alvo, não há cena.
+- O Bon Clay, que mira na mão do oponente, fica de fora: o alvo é secreto até o descarte.
 - [ ] Assistir nos celulares, inclusive no mais fraco.

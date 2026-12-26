@@ -20,7 +20,11 @@ const minhasOutras = (e: Estado, c: CartaInst) => visiveis(e, undefined, c.dono)
 
 /** Sorteia `n` cartas entre `lista` (o Vegapunk do dono transforma em escolha). */
 function sortearCartas(ctx: Ctx, c: CartaInst, lista: CartaInst[], n: number): CartaInst[] {
-  return ctx.aleatorios(c.dono, lista.map((o) => o.uid), n, c.cartaId).map((u) => inst(ctx.e, u))
+  const escolhidas = ctx.aleatorios(c.dono, lista.map((o) => o.uid), n, c.cartaId).map((u) => inst(ctx.e, u))
+  // só para a tela; as da mão (Bon Clay) são secretas e ficam de fora
+  const alvos = escolhidas.filter((o) => o.zona === 'campo').map((o) => o.uid)
+  if (alvos.length) ctx.e.log.push({ t: 'mirou', de: c.uid, carta: c.cartaId, alvos })
+  return escolhidas
 }
 
 /** Aumenta o custo de uma carta em +1, sem passar de 6. */

@@ -95,6 +95,8 @@ export type Evento =
   | { t: 'comprou'; jogador: Lado; uid: string }
   | { t: 'localRemovido'; local: number }
   | { t: 'trocouLocais'; a: number; b: number }
+  /** a carta `de` (que era `carta` na hora) mirou estas cartas da mesa; vem antes do que acontece com elas */
+  | { t: 'mirou'; de: string; carta: string; alvos: string[] }
   | { t: 'fim'; vencedor: Lado | null; motivo: Motivo }
 
 export type Motivo = 'normal' | 'desistencia'

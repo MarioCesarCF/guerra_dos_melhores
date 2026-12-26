@@ -2,6 +2,7 @@
 import type { Estado, Evento, Lado } from '../motor'
 import type { Zona } from '../motor/tipos'
 import { capacidade, noLocal } from '../motor/nucleo'
+import { GOLPE, GOLPE_MS } from './golpes'
 import type { NomeSom } from './som'
 
 /** Efeitos no corpo da carta. `pousa` é a carta que entra na mesa sem evento próprio (jogada virada). */
@@ -9,7 +10,7 @@ export type EfeitoCarta = 'vira' | 'balanca' | 'desliza' | 'cresce' | 'gira' | '
 export type EfeitoLocal = 'vira' | 'desliza' | 'afunda' | 'muda'
 /** O que acontece com a carta que aparece grande no centro. */
 export type EfeitoPalco = 'destroi' | 'descarta' | 'volta' | 'embaralha' | 'invoca'
-type Efeito = EfeitoCarta | EfeitoPalco | 'salta' | 'faixa-vira' | 'troca' | 'afunda' | 'turno' | 'comemora'
+type Efeito = EfeitoCarta | EfeitoPalco | 'salta' | 'faixa-vira' | 'troca' | 'afunda' | 'golpe' | 'turno' | 'comemora'
 
 /** `efeito: null` = o evento não aparece. `ms` é quanto o passo dura na tela. */
 export const ANIMACAO: Record<Evento['t'], { efeito: Efeito | null; ms: number; som: NomeSom | null }> = {
@@ -25,6 +26,7 @@ export const ANIMACAO: Record<Evento['t'], { efeito: Efeito | null; ms: number; 
   transformou: { efeito: 'gira', ms: 1300, som: 'brilho' },
   localRemovido: { efeito: 'afunda', ms: 2600, som: 'trovao' },
   turno: { efeito: 'turno', ms: 1300, som: 'sino' },
+  mirou: { efeito: 'golpe', ms: GOLPE_MS, som: 'vento' },
   // o som do fim (vitória, derrota ou empate) toca na tela de fim, que também atende à desistência
   fim: { efeito: 'comemora', ms: 1000, som: null },
   comprou: { efeito: null, ms: 0, som: null },
@@ -69,6 +71,8 @@ export type Animacao = {
   locais: Record<number, EfeitoLocal>
   /** cartas que soltam o efeito delas (ui/assinaturas.ts): reveladas, criadas, transformadas ou invocadas */
   assinaturas: { uid: string; cartaId: string }[]
+  /** cartas que atingem outras (ui/golpes.ts) */
+  golpes: { de: string; carta: string; alvos: string[] }[]
 }
 
 export type PassoAnimado = {
@@ -84,7 +88,7 @@ const noCampo = (e: Estado, uid: string) => e.cartas[uid]?.zona === 'campo'
 /** Compara dois quadros e os eventos entre eles e diz o que animar. */
 export function animar(antes: Estado, depois: Estado, novos: Evento[]): Animacao {
   const a: Animacao = {
-    antes, cartas: {}, poderes: {}, saidas: [], palco: [], locais: {}, atrasos: {}, assinaturas: [],
+    antes, cartas: {}, poderes: {}, saidas: [], palco: [], locais: {}, atrasos: {}, assinaturas: [], golpes: [],
   }
   const mostrar = (uid: string, efeito: EfeitoPalco, virada = false) =>
     a.palco.push({ uid, dono: depois.cartas[uid]!.dono, efeito, de: antes.cartas[uid]?.zona ?? null, virada })
@@ -130,6 +134,9 @@ export function animar(antes: Estado, depois: Estado, novos: Evento[]): Animacao
       case 'transformou': marcar(ev.uid, 'gira'); break
       case 'poder': a.poderes[ev.uid] = (a.poderes[ev.uid] ?? 0) + ev.valor; break
       case 'descartou': mostrar(ev.uid, 'descarta'); break
+      case 'mirou':
+        if (GOLPE[ev.carta]) a.golpes.push({ de: ev.de, carta: ev.carta, alvos: ev.alvos })
+        break
       case 'localRevelado': a.locais[ev.local] = 'vira'; break
       case 'localRemovido': a.locais[ev.local] = 'afunda'; break
       case 'trocouLocais':
@@ -228,6 +235,7 @@ function cenaDe(e: Estado, quadro: Estado, ev: Evento): string {
     case 'turno':
     case 'localRevelado':
     case 'trocouLocais':
+    case 'mirou':
     case 'descartou': return ev.t
     case 'revelou': return noCampo(e, ev.uid) ? 'vira' : 'invoca'
     case 'criou': return e.cartas[ev.uid] ? 'invoca' : 'resto'
