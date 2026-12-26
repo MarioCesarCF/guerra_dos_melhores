@@ -104,6 +104,11 @@ export function enviarAcao(c: Conexao, codigo: string, eu: Lado, e: Envio): Prom
   return set(ref(c.db, `${daPartida(codigo, e.partida)}/acoes/${e.passo}/${eu}`), acaoParaTexto(e.acao))
 }
 
+/** Apaga a minha confirmação do turno. O banco recusa se o oponente já confirmou. */
+export function desfazerAcao(c: Conexao, codigo: string, eu: Lado, partida: number, passo: number): Promise<void> {
+  return set(ref(c.db, `${daPartida(codigo, partida)}/acoes/${passo}/${eu}`), null)
+}
+
 export function desistir(c: Conexao, codigo: string, eu: Lado, partida: number): Promise<void> {
   return set(ref(c.db, `${daPartida(codigo, partida)}/desistencia/${eu}`), true)
 }

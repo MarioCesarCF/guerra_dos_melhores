@@ -81,6 +81,17 @@ describe('jogar cartas', () => {
     expect(s.cartas[uid]).toMatchObject({ zona: 'campo', local: 1, revelada: true })
   })
 
+  it('reabrir desfaz a confirmação e mantém as jogadas, só enquanto o outro não confirma', () => {
+    const e = partida()
+    const uid = e.jogadores[0].mao[0]!
+    const jogada = aplicar(e, { tipo: 'jogar', jogador: 0, uid, local: 0 })
+    expect(() => aplicar(jogada, { tipo: 'reabrir', jogador: 0 })).toThrow('ainda não confirmou')
+    const ok = aplicar(jogada, { tipo: 'confirmar', jogador: 0 })
+    expect(aplicar(ok, { tipo: 'reabrir', jogador: 0 })).toEqual(jogada)
+    const resolvido = aplicar(ok, { tipo: 'confirmar', jogador: 1 })
+    expect(() => aplicar(resolvido, { tipo: 'reabrir', jogador: 0 })).toThrow('ainda não confirmou')
+  })
+
   it('desfazer tira a última jogada pendente', () => {
     const e = partida()
     const uid = e.jogadores[0].mao[0]!

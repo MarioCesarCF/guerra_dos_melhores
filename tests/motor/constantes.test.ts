@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { aplicar, custo, totais } from '../../src/motor'
+import { aplicar, aplicarComQuadros, custo, totais } from '../../src/motor'
 import { cena, de, joga, p } from './cena'
 import { ateTurno, energia, naMao, noCampo, turno } from './util'
 
@@ -196,6 +196,46 @@ describe('Condicionais', () => {
     expect(de(e, k).local).toBe(2)
     const x = noCampo(e, 0, 'alvida', 0)
     expect(() => aplicar(e, { tipo: 'mover', jogador: 0, uid: x, local: 1 })).toThrow('Koby')
+  })
+
+  it('Koby de saída libera o espaço para o dono, e desfazer devolve', () => {
+    const e = cena()
+    const k = noCampo(e, 0, 'koby', 0)
+    for (let i = 0; i < 3; i++) noCampo(e, 0, 'alvida', 0)
+    const [a, b] = [naMao(e, 0, 'alvida'), naMao(e, 0, 'alvida')]
+    const jogar = (uid: string) => ({ tipo: 'jogar' as const, jogador: 0 as const, uid, local: 0 })
+    expect(() => aplicar(e, jogar(a))).toThrow('local cheio')
+    const movido = aplicar(e, { tipo: 'mover', jogador: 0, uid: k, local: 2 })
+    const cheio = aplicar(movido, jogar(a))
+    expect(() => aplicar(cheio, jogar(b))).toThrow('local cheio')
+    expect(() => aplicar(aplicar(movido, { tipo: 'desfazer', jogador: 0 }), jogar(a))).toThrow('local cheio')
+    const s = turno(cheio)
+    expect([de(s, k).local, de(s, a).local]).toEqual([2, 0])
+  })
+
+  it('Koby se move antes de qualquer carta entrar, mesmo que o dono revele depois', () => {
+    const e = cena()
+    noCampo(e, 1, 'oars', 1) // o oponente lidera e revela primeiro
+    const k = noCampo(e, 0, 'koby', 0)
+    const x = naMao(e, 1, 'alvida')
+    let s = aplicar(e, { tipo: 'mover', jogador: 0, uid: k, local: 2 })
+    s = aplicar(s, { tipo: 'jogar', jogador: 1, uid: x, local: 1 })
+    s = aplicar(s, { tipo: 'confirmar', jogador: 0 })
+    expect(de(s, k).local).toBe(0) // o oponente ainda não vê
+    const { quadros } = aplicarComQuadros(s, { tipo: 'confirmar', jogador: 1 })
+    const moveu = quadros.find((q) => de(q, k).local === 2)!
+    expect(de(moveu, x).zona).toBe('mao')
+  })
+
+  it('dois Kobys em sequência: um ocupa o espaço que o outro deixou', () => {
+    const e = cena()
+    const [k1, k2] = [noCampo(e, 0, 'koby', 0), noCampo(e, 0, 'koby', 1)]
+    for (const l of [0, 1]) for (let i = 0; i < 3; i++) noCampo(e, 0, 'alvida', l)
+    const a = naMao(e, 0, 'alvida')
+    let s = aplicar(e, { tipo: 'mover', jogador: 0, uid: k2, local: 2 })
+    s = aplicar(s, { tipo: 'mover', jogador: 0, uid: k1, local: 1 })
+    s = turno(s, [[a, 0]])
+    expect([k1, k2, a].map((u) => de(s, u).local)).toEqual([1, 2, 0])
   })
 
   it('Shiryu: +2 em todo turno em que o oponente não joga no local', () => {

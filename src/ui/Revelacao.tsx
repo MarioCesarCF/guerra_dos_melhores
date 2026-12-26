@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Estado, Lado } from '../motor'
 import { nomeCarta } from './arte'
 import { montarPassos, sonsDoPasso } from './animacoes'
@@ -14,6 +14,7 @@ type Props = {
   nomes: [string, string]
   versos: [Verso, Verso]
   placarSeparado?: boolean
+  /** a revelação acabou (sozinha) ou foi pulada */
   onFim: () => void
 }
 
@@ -23,13 +24,17 @@ export function Revelacao({ antes, quadros, lado, nomes, versos, placarSeparado,
   const [i, setI] = useState(0)
   const ultimo = i >= passos.length - 1
   const passo = passos[i]
+  // a tela de fora é redesenhada no meio da animação: guarda o `onFim` atual sem reiniciar o relógio
+  const aoFim = useRef(onFim)
+  useEffect(() => {
+    aoFim.current = onFim
+  }, [onFim])
 
   useEffect(() => {
     if (!passo) return
     for (const { som, em } of sonsDoPasso(passo.novos, passo.anim.palco)) tocar(som, em)
     if (passo.novos.some((ev) => ev.t === 'destruiu')) vibrar(80)
-    if (ultimo) return
-    const t = window.setTimeout(() => setI((n) => n + 1), passo.ms)
+    const t = window.setTimeout(() => (ultimo ? aoFim.current() : setI((n) => n + 1)), passo.ms)
     return () => window.clearTimeout(t)
   }, [passo, ultimo])
 
@@ -69,8 +74,6 @@ export function Revelacao({ antes, quadros, lado, nomes, versos, placarSeparado,
         )}
         {[...vezes].map(([f, n]) => <p key={f}>{f}{n > 1 && ` (${n}x)`}</p>)}
       </div>
-      {/* ocupa o lugar desde o início, para a mesa não mudar de tamanho no último passo */}
-      <button className="primario grande rodape" style={ultimo ? undefined : { visibility: 'hidden' }} onClick={onFim}>Continuar</button>
     </main>
   )
 }

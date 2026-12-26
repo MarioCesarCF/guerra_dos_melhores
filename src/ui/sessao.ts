@@ -95,6 +95,18 @@ export function confirmar(s: Sessao): Sessao {
   return comQuadros(s, { tipo: 'confirmar', jogador: lado })
 }
 
+/** Quem acabou de confirmar ainda pode voltar atrás: o outro não pegou o celular. */
+export function podeReabrir(s: Sessao): boolean {
+  return s.fase === 'privacidade' && s.depois === 'planejando' && s.estado.jogadores[s.lado === 0 ? 1 : 0].confirmou
+}
+
+/** Desfaz a confirmação de quem passou o celular e volta às jogadas dele. */
+export function reabrir(s: Sessao): Sessao {
+  if (!podeReabrir(s)) throw new Error('não dá mais para voltar atrás')
+  const lado: Lado = s.lado === 0 ? 1 : 0
+  return { ...s, estado: aplicar(s.estado, { tipo: 'reabrir', jogador: lado }), fase: 'planejando', lado }
+}
+
 /** Resposta à escolha pendente (Sabo, Vegapunk). */
 export function escolher(s: Sessao, uids: string[]): Sessao {
   const esc = s.estado.aguardando

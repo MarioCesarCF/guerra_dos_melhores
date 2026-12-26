@@ -3,7 +3,7 @@ import { Fim } from './Fim'
 import { Planejamento } from './Planejamento'
 import { Privacidade } from './Privacidade'
 import { Revelacao } from './Revelacao'
-import { confirmar, continuar, depoisDaRevelacao, desistir, escolher, planejar } from './sessao'
+import { confirmar, continuar, depoisDaRevelacao, desistir, escolher, planejar, podeReabrir, reabrir } from './sessao'
 import type { Sessao } from './sessao'
 
 type Props = {
@@ -17,7 +17,12 @@ type Props = {
 export function Partida({ sessao: s, onSessao, onRevanche, onMenu }: Props) {
   const e = s.estado
   if (s.fase === 'privacidade') {
-    return <Privacidade nome={s.nomes[s.lado]} depois={s.depois} onContinuar={() => onSessao(continuar(s))} />
+    return (
+      <Privacidade
+        nome={s.nomes[s.lado]} depois={s.depois} onContinuar={() => onSessao(continuar(s))}
+        desfazer={podeReabrir(s) ? { nome: s.nomes[s.lado === 0 ? 1 : 0], onClick: () => onSessao(reabrir(s)) } : undefined}
+      />
+    )
   }
   if (s.fase === 'fim') {
     return (

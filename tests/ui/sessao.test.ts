@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { sortearDeck, motivoDeckInvalido, TAMANHO_DECK } from '../../src/dados/decks'
 import { PERSONAGENS } from '../../src/motor/dados'
-import { confirmar, continuar, depoisDaRevelacao, desistir, escolher, novaSessao, planejar } from '../../src/ui/sessao'
+import { confirmar, continuar, depoisDaRevelacao, desistir, escolher, novaSessao, planejar, podeReabrir, reabrir } from '../../src/ui/sessao'
 import type { Sessao } from '../../src/ui/sessao'
 import { ler, salvar } from '../../src/ui/persistencia'
 import { naMao, partida } from '../motor/util'
@@ -61,6 +61,19 @@ describe('fluxo da sessão', () => {
     expect(s.fase).toBe('privacidade')
     expect(s.lado).toBe(0)
     expect(s.estado.turno).toBe(2)
+  })
+
+  it('quem confirmou volta atrás só até o outro pegar o celular', () => {
+    const inicio = nova()
+    expect(podeReabrir(inicio)).toBe(false)
+    const antes = continuar(inicio)
+    const passou = confirmar(antes)
+    expect(podeReabrir(passou)).toBe(true)
+    expect(reabrir(passou)).toMatchObject({ fase: 'planejando', lado: 0, estado: antes.estado })
+    const doOutro = continuar(passou)
+    expect(podeReabrir(doOutro)).toBe(false)
+    expect(() => reabrir(doOutro)).toThrow()
+    expect(podeReabrir(depoisDaRevelacao(confirmar(doOutro)))).toBe(false)
   })
 
   it('só o jogador da vez planeja', () => {

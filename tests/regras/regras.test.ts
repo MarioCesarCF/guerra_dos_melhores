@@ -8,7 +8,7 @@ import { sortearDeck } from '../../src/dados/decks'
 import type { Conexao } from '../../src/online/firebase'
 import { manterPresenca } from '../../src/online/presenca'
 import {
-  criarSala, desistir, encerrar, entrarNaSala, enviarAcao, lerSala, limiteDaLimpeza, limparAntigas, observarSala, pedirRevanche, sairDaSala,
+  criarSala, desistir, encerrar, desfazerAcao, entrarNaSala, enviarAcao, lerSala, limiteDaLimpeza, limparAntigas, observarSala, pedirRevanche, sairDaSala,
 } from '../../src/online/salas'
 import type { Envio } from '../../src/online/sessao'
 import { partidaAtual, retomarLocal, ver } from '../../src/online/sessao'
@@ -107,9 +107,23 @@ describe('durante a partida', () => {
     const codigo = await sala2()
     await assertSucceeds(enviarAcao(a, codigo, 0, turno(1)))
     await assertFails(enviarAcao(a, codigo, 0, turno(1)))
-    await assertFails(set(em(a, `salas/${codigo}/partidas/1/acoes/1/0`), null))
     await assertFails(enviarAcao(a, codigo, 1, turno(1)))
     await assertSucceeds(enviarAcao(b, codigo, 1, turno(1)))
+  })
+  it('desfaz a própria confirmação só enquanto o outro não confirmou', async () => {
+    const codigo = await sala2()
+    await enviarAcao(a, codigo, 0, turno(1))
+    await assertFails(desfazerAcao(b, codigo, 0, 1, 1))
+    await assertSucceeds(desfazerAcao(a, codigo, 0, 1, 1))
+    await assertSucceeds(enviarAcao(a, codigo, 0, turno(1)))
+    await enviarAcao(b, codigo, 1, turno(1))
+    await assertFails(desfazerAcao(a, codigo, 0, 1, 1))
+    await assertFails(desfazerAcao(b, codigo, 1, 1, 1))
+  })
+  it('a resposta a uma escolha não se desfaz', async () => {
+    const codigo = await sala2()
+    await enviarAcao(a, codigo, 0, { partida: 1, passo: 1, acao: { t: 'escolha', uids: [] } })
+    await assertFails(desfazerAcao(a, codigo, 0, 1, 1))
   })
   it('seed, decks, jogadores e texto gigante são recusados', async () => {
     const codigo = await sala2()

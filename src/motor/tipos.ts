@@ -76,6 +76,7 @@ export type Escolha = {
 export type Passo =
   | { tipo: 'inicioDoTurno' }
   | { tipo: 'revelarFila' }
+  | { tipo: 'posicionarJogadas' }
   | { tipo: 'executarJogada'; jogador: Lado; jogada: Jogada }
   | { tipo: 'fimDoTurno' }
   | { tipo: 'fimDaPartida' }
@@ -126,5 +127,7 @@ export type Acao =
   | { tipo: 'mover'; jogador: Lado; uid: string; local: number }
   | { tipo: 'desfazer'; jogador: Lado }
   | { tipo: 'confirmar'; jogador: Lado }
+  /** volta atrás na confirmação, enquanto o outro não confirmou; as jogadas ficam */
+  | { tipo: 'reabrir'; jogador: Lado }
   | { tipo: 'escolher'; jogador: Lado; uids: string[] }
   | { tipo: 'desistir'; jogador: Lado }

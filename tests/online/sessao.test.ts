@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { versaoMotor } from '../../scripts/versao-motor'
 import { ALFABETO, codigoDoLink, gerarCodigo, lerCodigo, montarLink } from '../../src/online/codigo'
 import {
-  aoSair, ausencia, AUSENCIA_MS, confirmar, depoisDaRevelacao, emAndamento, escolher, meuLado, partidaAtual, planejar, retomarLocal, ver,
+  aoSair, ausencia, AUSENCIA_MS, confirmar, depoisDaRevelacao, emAndamento, enquantoEnvia, escolher, meuLado, partidaAtual, planejar, reabrir, retomarLocal, ver,
 } from '../../src/online/sessao'
 import type { Local, Visao } from '../../src/online/sessao'
 import type { Sala } from '../../src/online/tipos'
@@ -102,6 +102,24 @@ describe('turno', () => {
     const dele = esperar(olhar(s2, 1), 'planejando')
     expect(dele.oponenteConfirmou).toBe(true)
     expect(dele.estado.jogadores[0]).toMatchObject({ jogadas: [], confirmou: false })
+  })
+
+  it('desfazer a confirmação devolve as jogadas, mesmo sem rascunho no aparelho', () => {
+    const s = Array.from({ length: 30 }, (_, i) => salaPronta(i + 1)).find((x) => tentarJogar(x))!
+    const v = ver(s, 0, tentarJogar(s)!, VERSAO)
+    const s2 = enviar(s, 0, confirmar(v))
+    const local = reabrir(olhar(s2, 0), abrir(s2))
+    const s3 = gravar(s2, 'partidas/1/acoes', null)
+    expect(esperar(olhar(s3, 0, local), 'planejando').estado.jogadores[0].jogadas).toHaveLength(1)
+    expect(esperar(olhar(s3, 1), 'planejando').oponenteConfirmou).toBe(false)
+    expect(() => reabrir(olhar(s3, 0, local), local)).toThrow()
+  })
+
+  it('a revelação espera a minha confirmação chegar ao servidor', () => {
+    const s = agir(agir(salaPronta(), 1, 0, TURNO_VAZIO), 1, 1, TURNO_VAZIO)
+    const local = abrir(salaPronta())
+    expect(olhar(s, 1, local).fase).toBe('revelando')
+    expect(olhar(enquantoEnvia(s, 1, { partida: 1, passo: 1 }), 1, local).fase).toBe('aguardando')
   })
 
   it('revelações atrasadas aparecem uma a uma', () => {

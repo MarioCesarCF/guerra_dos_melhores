@@ -144,6 +144,22 @@ small, .pequeno { opacity: 0.7; font-size: 0.75rem; }
 .narracao { min-height: 3.2rem; text-align: center; font-size: 0.9rem; }
 .narracao p { margin: 2px 0; }
 
+/* cartas criadas pela carta em detalhe: aparecem atrás dela, e o toque traz para a frente */
+.leque { position: relative; width: min(60vw, 240px); margin: 6px 0; }
+.leque .carta.grande { position: relative; width: 100%; z-index: 1; box-shadow: 0 4px 16px #000a; }
+.leque.com-uma { margin-right: 60px; }
+.leque.com-duas { width: min(50vw, 200px); }
+.leque .atras {
+  position: absolute; inset: 0; padding: 0; border: 0; background: none; min-height: 0;
+  transform: translateX(28%) rotate(5deg) scale(0.92);
+}
+.leque .atras + .atras { transform: translateX(-28%) rotate(-5deg) scale(0.92); }
+.leque .atras .carta { filter: brightness(0.8); }
+.criadas { display: grid; gap: 6px; width: 100%; }
+.criadas button { display: flex; align-items: center; gap: 10px; text-align: left; padding: 6px 10px; }
+.criadas img { width: 30px; height: 40px; object-fit: cover; border-radius: 4px; }
+.criadas small { display: block; }
+
 /* ---------- escolha e fim ---------- */
 .opcoes { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; width: 100%; }
 .opcao { width: 28%; max-width: 110px; }
@@ -168,7 +184,7 @@ small, .pequeno { opacity: 0.7; font-size: 0.75rem; }
 }
 .faixa-conexao.erro { background: var(--vermelho); }
 p.erro { background: var(--vermelho); border-radius: 10px; padding: 0.6rem 1rem; margin: 0; max-width: 420px; }
-.espera { min-height: 44px; display: grid; place-items: center; font-weight: 700; color: var(--ouro); text-align: center; }
+.espera { min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: 700; color: var(--ouro); text-align: center; }
 .situacao { color: var(--ouro); opacity: 1; }
 .lobby { justify-content: center; }
 .lobby p { margin: 0; }

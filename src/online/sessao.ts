@@ -30,7 +30,7 @@ export type Visao =
   | ({ fase: 'incompativel' } & Base)
   | ({ fase: 'planejando'; estado: Estado; passo: number; oponenteConfirmou: boolean } & Base)
   /** `estado` inclui as minhas jogadas confirmadas, nunca as do oponente */
-  | ({ fase: 'aguardando'; estado: Estado; motivo: 'turno' | 'escolha' } & Base)
+  | ({ fase: 'aguardando'; estado: Estado; passo: number; motivo: 'turno' | 'escolha' } & Base)
   | ({ fase: 'escolhendo'; estado: Estado; passo: number } & Base)
   | ({ fase: 'revelando'; antes: Estado; quadros: Estado[]; passo: number } & Base)
   | ({ fase: 'fim'; estado: Estado; revanche: Revanche } & Base)
@@ -143,13 +143,13 @@ export function ver(sala: Sala, eu: Lado, localBruto: Local, versao: string): Vi
     if (estado.aguardando) {
       return faltam.includes(eu)
         ? { ...base, fase: 'escolhendo', estado, passo }
-        : { ...base, fase: 'aguardando', estado, motivo: 'escolha' }
+        : { ...base, fase: 'aguardando', estado, passo, motivo: 'escolha' }
     }
     if (faltam.includes(eu)) {
       return { ...base, fase: 'planejando', estado: comRascunho(estado, eu, passo, local), passo, oponenteConfirmou: !faltam.includes(oponente) }
     }
     const minhas = paraAcoes(estado, eu, r.confirmadas[eu]!)
-    return { ...base, fase: 'aguardando', estado: minhas.reduce(aplicar, estado), motivo: 'turno' }
+    return { ...base, fase: 'aguardando', estado: minhas.reduce(aplicar, estado), passo, motivo: 'turno' }
   } catch (err) {
     if (err instanceof ErroDeReplay) return incompativel()
     throw err
@@ -173,6 +173,27 @@ export type Envio = { partida: number; passo: number; acao: AcaoOnline }
 export function confirmar(v: Visao): Envio {
   if (v.fase !== 'planejando') throw new Error('não é hora de confirmar')
   return { partida: v.partida, passo: v.passo, acao: { t: 'turno', jogadas: v.estado.jogadores[v.eu].jogadas } }
+}
+
+/** Voltar atrás na confirmação: as jogadas confirmadas viram o rascunho de novo. */
+export function reabrir(v: Visao, local: Local): Local {
+  if (v.fase !== 'aguardando' || v.motivo !== 'turno') throw new Error('não há confirmação para desfazer')
+  return { ...local, partida: v.partida, rascunho: { passo: v.passo, jogadas: v.estado.jogadores[v.eu].jogadas } }
+}
+
+/**
+ * A sala enquanto a minha confirmação não chega ao servidor. O oponente ainda pode desfazer a dele, então
+ * a ação dele fica de fora: senão eu veria a revelação de um turno que pode mudar.
+ */
+export function enquantoEnvia(sala: Sala, eu: Lado, envio: { partida: number; passo: number }): Sala {
+  const p = sala.partidas?.[envio.partida]
+  const acoes = p?.acoes?.[envio.passo]
+  if (!acoes) return sala
+  const minhas = { [eu]: acoes[eu] }
+  return {
+    ...sala,
+    partidas: { ...sala.partidas, [envio.partida]: { ...p, acoes: { ...p.acoes, [envio.passo]: minhas } } },
+  }
 }
 
 /** O que gravar ao responder a escolha (Sabo, Vegapunk). O motor confere a resposta antes. */

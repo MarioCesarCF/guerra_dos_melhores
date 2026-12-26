@@ -78,16 +78,17 @@ export function Mesa({ estado, lado, versos, modo, validos, destaque, placarSepa
   }
 
   const lado_ = (e: Estado, i: number, quem: Lado, passado: boolean) => {
-    const cartas = noLocal(e, i, quem).map((c) => cartaNaMesa(e, c, passado))
-    const pendentes =
-      modo === 'planejando' && quem === lado
-        ? e.jogadores[lado].jogadas
-            .filter((j) => j.tipo === 'jogar' && j.local === i)
-            .map((j) => {
-              const c = e.cartas[j.uid]!
-              return <Carta key={j.uid} cartaId={c.cartaId} arte={c.arte} custo={custo(e, j.uid, i)} poder={poder(e, j.uid)} verso={versos[quem]} pendente />
-            })
-        : []
+    // no meio da revelação (escolha pendente) as jogadas já estão na mesa
+    const jogadas = modo === 'planejando' && quem === lado && !e.aguardando ? e.jogadores[lado].jogadas : []
+    const saindo = new Set(jogadas.filter((j) => j.tipo === 'mover').map((j) => j.uid))
+    const cartas = noLocal(e, i, quem).filter((c) => !saindo.has(c.uid)).map((c) => cartaNaMesa(e, c, passado))
+    const pendentes = jogadas
+      .filter((j) => j.local === i)
+      .map((j) => {
+        const c = e.cartas[j.uid]!
+        const custoAqui = custo(e, j.uid, j.tipo === 'jogar' ? i : undefined)
+        return <Carta key={j.uid} cartaId={c.cartaId} arte={c.arte} custo={custoAqui} poder={poder(e, j.uid)} verso={versos[quem]} pendente />
+      })
     const saidas = passado ? [] : (anim?.saidas.filter((s) => s.local === i && s.dono === quem) ?? [])
     return (
       <div className={`lado ${quem === lado ? 'eu' : 'oponente'}`}>

@@ -269,7 +269,7 @@ function dividir(mostrado: Estado, quadro: Estado, novos: Evento[]): Fase[] {
   return fases
 }
 
-/** Roteiro da revelação. Quadros sem evento novo são pulados, menos o primeiro e o último. */
+/** Roteiro da revelação. Quadros sem evento novo nem carta nova na mesa são pulados, menos o primeiro e o último. */
 export function montarPassos(antes: Estado, quadros: Estado[]): PassoAnimado[] {
   const passos: PassoAnimado[] = []
   let mostrado = antes
@@ -281,7 +281,8 @@ export function montarPassos(antes: Estado, quadros: Estado[]): PassoAnimado[] {
   }
   quadros.forEach((q, k) => {
     const novos = q.log.slice((k === 0 ? antes : quadros[k - 1]!).log.length)
-    if (k > 0 && novos.length === 0 && k < quadros.length - 1) return
+    const chegou = Object.values(q.cartas).some((c) => c.zona === 'campo' && !noCampo(mostrado, c.uid))
+    if (k > 0 && novos.length === 0 && !chegou && k < quadros.length - 1) return
     // o 1º quadro é a mesa com as cartas viradas: vale um aviso antes de revelar (só no fim de turno)
     if (k === 0 && !antes.aguardando && quadros.length > 1) return incluir({ estado: q, novos }, true)
     for (const f of dividir(mostrado, q, novos)) incluir(f)

@@ -84,8 +84,11 @@ export function energiaRestante(e: Estado, lado: Lado): number {
   return j.energia - j.jogadas.reduce((s, jg) => s + (jg.tipo === 'jogar' ? custo(e, jg.uid, jg.local) : 0), 0)
 }
 
-function pendentesPara(e: Estado, lado: Lado, local: number): number {
-  return e.jogadores[lado].jogadas.filter((j) => j.local === local).length
+/** Quantas cartas o local ganha com as jogadas pendentes; a que vai sair dele (Koby) libera o espaço. */
+function saldoPendente(e: Estado, lado: Lado, local: number): number {
+  const { jogadas } = e.jogadores[lado]
+  const saem = jogadas.filter((j) => j.tipo === 'mover' && inst(e, j.uid).local === local).length
+  return jogadas.filter((j) => j.local === local).length - saem
 }
 
 /** Motivo pelo qual a jogada não pode ser feita, ou null se pode. */
@@ -97,7 +100,7 @@ export function motivoInvalido(e: Estado, a: Acao): string | null {
   if (j.confirmou) return 'você já confirmou o turno'
   if (!localAtivo(e, a.local)) return 'local inexistente'
   if (j.jogadas.some((jg) => jg.uid === a.uid)) return 'essa carta já foi usada neste turno'
-  if (espacos(e, a.local, a.jogador) - pendentesPara(e, a.jogador, a.local) <= 0) return 'local cheio'
+  if (espacos(e, a.local, a.jogador) - saldoPendente(e, a.jogador, a.local) <= 0) return 'local cheio'
   if (bloqueadoPelaRobin(e, a.local)) return 'nenhuma carta pode entrar neste local (Nico Robin)'
   if (a.tipo === 'jogar') {
     if (!j.mao.includes(a.uid)) return 'a carta não está na sua mão'
@@ -153,6 +156,11 @@ function aplicarInterno(estado: Estado, a: Acao, quadros?: Estado[]): Estado {
         return executar(e, quadros)
       }
       return e
+    case 'reabrir':
+      // com os dois confirmados o turno já foi resolvido, então aqui o outro ainda não confirmou
+      if (!j.confirmou) throw new Error('você ainda não confirmou o turno')
+      j.confirmou = false
+      return e
     case 'escolher': {
       const esc = e.aguardando
       if (!esc || esc.jogador !== a.jogador) throw new Error('não há escolha sua pendente')
@@ -201,6 +209,8 @@ function executarPasso(ctx: Ctx, p: Passo): void {
       return inicioDoTurno(ctx)
     case 'revelarFila':
       return montarRevelacao(ctx)
+    case 'posicionarJogadas':
+      return posicionarJogadas(ctx)
     case 'executarJogada':
       return executarJogada(ctx, p.jogador, p.jogada)
     case 'fimDoTurno':
@@ -239,26 +249,41 @@ function inicioDoTurno(ctx: Ctx): void {
   for (const c of visiveis(e)) if (ativa(e, c)) habilidade(c.cartaId)?.inicioDoTurno?.(ctx, c)
 }
 
-/** Vira as cartas jogadas (pagando energia) e enfileira a revelação, primeiro de quem lidera. */
+/**
+ * Define quem revela primeiro e enfileira o turno. Os movimentos (Koby) vêm antes de tudo: as cartas
+ * jogadas podem ocupar o espaço que eles liberam.
+ */
 function montarRevelacao(ctx: Ctx): void {
   const e = ctx.e
   const v = vencedor(e).vencedor
   e.prioridade = v ?? (inteiro(e, 2) as Lado)
-  const ordem: Lado[] = [e.prioridade, outro(e.prioridade)]
-  const passos: Passo[] = []
-  for (const lado of ordem) {
+  const passos = (tipo: Jogada['tipo']): Passo[] =>
+    ordemDeRevelacao(e).flatMap((jogador) =>
+      e.jogadores[jogador].jogadas
+        .filter((jg) => jg.tipo === tipo)
+        .map((jogada): Passo => ({ tipo: 'executarJogada', jogador, jogada })),
+    )
+  const movimentos = passos('mover')
+  if (movimentos.length) e.fila.push(...movimentos, { tipo: 'posicionarJogadas' })
+  else posicionarJogadas(ctx)
+  e.fila.push(...passos('jogar'), { tipo: 'fimDoTurno' })
+}
+
+const ordemDeRevelacao = (e: Estado): Lado[] => [e.prioridade, outro(e.prioridade)]
+
+/** Põe as cartas jogadas na mesa, viradas, pagando a energia. */
+function posicionarJogadas(ctx: Ctx): void {
+  const e = ctx.e
+  for (const lado of ordemDeRevelacao(e)) {
     const j = e.jogadores[lado]
     for (const jg of j.jogadas) {
-      if (jg.tipo === 'jogar') {
-        const c = inst(e, jg.uid)
-        j.energia -= custo(e, c.uid, jg.local)
-        colocar(ctx, c, jg.local, false)
-        c.turnoJogada = e.turno
-      }
-      passos.push({ tipo: 'executarJogada', jogador: lado, jogada: jg })
+      if (jg.tipo !== 'jogar') continue
+      const c = inst(e, jg.uid)
+      j.energia -= custo(e, c.uid, jg.local)
+      colocar(ctx, c, jg.local, false)
+      c.turnoJogada = e.turno
     }
   }
-  e.fila.push(...passos, { tipo: 'fimDoTurno' })
 }
 
 function executarJogada(ctx: Ctx, lado: Lado, jg: Jogada): void {

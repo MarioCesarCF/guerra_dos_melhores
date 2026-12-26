@@ -26,6 +26,8 @@ nas áreas disputadas.
   histórico. Não há aposta nem pontos por partida.
 - **Turnos simultâneos.** Os dois jogadores escolhem e posicionam as cartas ao mesmo tempo, sem
   saber o que o adversário jogou na rodada até a revelação.
+- **Desfazer.** Depois de confirmar, o jogador ainda pode voltar atrás e mudar as jogadas enquanto o
+  oponente não tiver confirmado.
 - **Ordem de revelação.** Quem estiver vencendo a partida revela as cartas primeiro no turno
   seguinte (a placa com o nome do jogador que tem prioridade fica destacada). Em caso de empate, o
   jogo sorteia quem começa a revelar.
@@ -93,7 +95,7 @@ oponente".
 | Marco | Invoca todas as suas cartas descartadas (não as destruídas) em locais aleatórios. |
 | Bon Clay | Descarta uma carta aleatória da mão do oponente e vira uma cópia dela, como se a jogasse ali naquele momento (o Ao Revelar dispara). |
 | Sabo | O jogador escolhe as cartas da própria mão que descarta. |
-| Koby | O dono move o Koby durante a fase de jogar cartas, para qualquer local com espaço; o oponente só vê o movimento na revelação. |
+| Koby | O dono move o Koby durante a fase de jogar cartas, para qualquer local com espaço. O espaço que ele deixa já pode ser usado pelo dono no mesmo turno. O oponente só vê o movimento quando os dois confirmam: ele acontece no começo da revelação, antes de qualquer carta jogada. |
 | Sugar | Transforma em Boneco todas as cartas com Poder 4 ou menos no local onde ela foi jogada, menos ela mesma. |
 | Wapol, Rebeca | Afetam os dois lados do local, inclusive as suas cartas. |
 | Baby 5 | Destrói uma carta de qualquer lado, menos ela mesma. Se a carta sorteada não puder ser destruída, o efeito falha. |

@@ -3,8 +3,8 @@ import type { ReactNode } from 'react'
 import { cartasDo, deckSorteado } from '../../dados/decks'
 import type { Estado, Lado } from '../../motor'
 import type { Conexao } from '../../online/firebase'
-import { desistir, encerrar, enviarAcao, pedirRevanche } from '../../online/salas'
-import { confirmar, depoisDaRevelacao, escolher, planejar, ver } from '../../online/sessao'
+import { desfazerAcao, desistir, encerrar, enviarAcao, pedirRevanche } from '../../online/salas'
+import { confirmar, depoisDaRevelacao, enquantoEnvia, escolher, planejar, reabrir, ver } from '../../online/sessao'
 import type { Revanche, Visao } from '../../online/sessao'
 import type { MotivoEncerramento } from '../../online/tipos'
 import { antesDaAbertura } from '../animacoes'
@@ -53,6 +53,8 @@ export function PartidaOnline({ conexao: c, codigo, onInicio, onSair, onPerdida 
   const [erro, setErro] = useState<string | null>(null)
   /** última partida cuja abertura já passou */
   const [aberta, setAberta] = useState(0)
+  /** confirmação que ainda não chegou ao servidor */
+  const [enviando, setEnviando] = useState<{ partida: number; passo: number } | null>(null)
 
   if (viva.situacao === 'carregando') {
     return (
@@ -74,13 +76,18 @@ export function PartidaOnline({ conexao: c, codigo, onInicio, onSair, onPerdida 
   }
 
   const { sala, eu, local, mudarLocal, conectado, oponente } = viva
-  const v = ver(sala, eu, local, __VERSAO_MOTOR__)
+  const v = ver(enviando ? enquantoEnvia(sala, eu, enviando) : sala, eu, local, __VERSAO_MOTOR__)
   if (v.fase === 'lobby') return <Lobby codigo={codigo} onCancelar={onSair} onInicio={onInicio} />
 
   const deles = v.nomes[eu === 0 ? 1 : 0]
-  const gravar = (p: Promise<void>) => {
+  const gravar = (p: Promise<void>, recusa = 'O servidor recusou a ação. Volte ao início e abra a sala de novo.') => {
     setErro(null)
-    p.catch(() => setErro('O servidor recusou a ação. Volte ao início e abra a sala de novo.'))
+    return p.catch(() => setErro(recusa))
+  }
+  const confirmarTurno = () => {
+    const envio = confirmar(v)
+    setEnviando(envio)
+    void gravar(enviarAcao(c, codigo, eu, envio)).finally(() => setEnviando(null))
   }
   const fechar = (motivo: MotivoEncerramento) => gravar(encerrar(c, codigo, eu, v.partida, motivo))
   const finais = (r: Revanche) => (
@@ -148,8 +155,16 @@ export function PartidaOnline({ conexao: c, codigo, onInicio, onSair, onPerdida 
             espera={
               v.fase === 'planejando' ? undefined : v.motivo === 'turno' ? `Turno confirmado. Aguardando ${deles}…` : `${deles} está escolhendo…`
             }
+            onReabrir={
+              v.fase === 'aguardando' && v.motivo === 'turno' && !enviando
+                ? () => {
+                    mudarLocal(reabrir(v, local))
+                    void gravar(desfazerAcao(c, codigo, eu, v.partida, v.passo), `Não deu para desfazer: ${deles} já confirmou.`)
+                  }
+                : undefined
+            }
             onAcao={(a) => mudarLocal(planejar(v, local, a))}
-            onConfirmar={() => gravar(enviarAcao(c, codigo, eu, confirmar(v)))}
+            onConfirmar={confirmarTurno}
             onDesistir={() => gravar(desistir(c, codigo, eu, v.partida))}
             onInicio={onInicio}
           />

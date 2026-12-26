@@ -29,12 +29,14 @@ type Props = {
   placarSeparado?: boolean
   /** online: já confirmei; mostra isto no lugar dos botões */
   espera?: ReactNode
+  /** online: desfaz a confirmação; só existe enquanto o oponente não confirmou */
+  onReabrir?: () => void
   /** online: volta ao início sem sair da sala */
   onInicio?: () => void
 }
 
 /** Mesa e mão de quem está montando o turno. Serve ao modo local e ao online. */
-export function Planejamento({ estado: e, eu, nomes, versos, onAcao, onConfirmar, onDesistir, situacao, placarSeparado, espera, onInicio }: Props) {
+export function Planejamento({ estado: e, eu, nomes, versos, onAcao, onConfirmar, onDesistir, situacao, placarSeparado, espera, onReabrir, onInicio }: Props) {
   const [selecionada, setSelecionada] = useState<string | null>(null)
   const [arrastando, setArrastando] = useState<string | null>(null)
   const [detalhe, setDetalhe] = useState<Alvo | null>(null)
@@ -124,7 +126,12 @@ export function Planejamento({ estado: e, eu, nomes, versos, onAcao, onConfirmar
         }}
       />
 
-      {espera ? <div className="espera" aria-live="polite">{espera}</div> : (
+      {espera ? (
+        <div className="espera">
+          <span aria-live="polite">{espera}</span>
+          {onReabrir && <button onClick={onReabrir}>Desfazer</button>}
+        </div>
+      ) : (
         <div className="barra">
           <button disabled={jogadas.length === 0} onClick={() => tentar(() => onAcao({ tipo: 'desfazer', jogador: eu }))}>Desfazer</button>
           <button disabled={!selecionada} onClick={() => selecionada && setDetalhe({ tipo: 'carta', uid: selecionada })}>Detalhes</button>
@@ -134,7 +141,8 @@ export function Planejamento({ estado: e, eu, nomes, versos, onAcao, onConfirmar
 
       {aviso && <div className="aviso" role="alert">{aviso}</div>}
       {detalhe && (
-        <DetalheCarta estado={e} alvo={detalhe} verso={versos[eu]} onFechar={() => setDetalhe(null)} acoes={acoesDetalhe} />
+        <DetalheCarta
+          key={detalhe.tipo === 'carta' ? detalhe.uid : detalhe.local} estado={e} alvo={detalhe} verso={versos[eu]} onFechar={() => setDetalhe(null)} acoes={acoesDetalhe} />
       )}
       {menu === 'aberto' && (
         <div className="modal" onClick={() => setMenu('fechado')}>
