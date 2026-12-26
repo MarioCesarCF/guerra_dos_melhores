@@ -3,6 +3,7 @@ import { useLayoutEffect, useRef } from 'react'
 import type { RefObject } from 'react'
 import { DESTINO, PALCO_MS } from './animacoes'
 import type { Animacao, EfeitoCarta, EfeitoPalco } from './animacoes'
+import { ASSINATURA, particulas } from './assinaturas'
 
 type Quadros = { ms: number; k: Keyframe[]; ritmo?: string }
 
@@ -120,6 +121,13 @@ const CENA_TEXTO = cena([{ opacity: 0 }, { opacity: 0, offset: 0.38 }, { opacity
 const ESPERAR = cena([{ opacity: 1 }, { opacity: 1 }])
 const ENCAIXAR: Quadros = { ms: 300, k: [{ transform: 'none' }, { transform: 'scale(1.08)' }, { transform: 'none' }] }
 
+/** A assinatura começa quando a face da carta aparece e acaba dentro do passo. */
+const ASSINATURA_MS = 800
+const FACE_MS: Partial<Record<EfeitoCarta, number>> = { vira: 400, cresce: 350, gira: 475 }
+const ASSINATURA_LOCAL_MS = 1500
+/** "Reduzir movimento": no lugar das partículas, só um brilho na cor da carta. */
+const BRILHAR: Keyframe[] = [{ opacity: 0 }, { opacity: 0.8, offset: 0.4 }, { opacity: 0 }]
+
 const reduzido = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 
 export function useAnimacoes(raiz: RefObject<HTMLElement | null>, anim: Animacao | undefined): void {
@@ -137,6 +145,35 @@ export function useAnimacoes(raiz: RefObject<HTMLElement | null>, anim: Animacao
       const { ms, k, ritmo = 'ease-in-out' } = calmo ? reduzida : q
       ativas.push(alvo.animate(k, { duration: ms, delay, easing: ritmo, fill: 'backwards' }))
     }
+
+    /** Solta o efeito da carta em cima de `pai`, na área `r` (relativa a ele). */
+    const assinar = (pai: Element | null, r: { x: number; y: number; width: number; height: number }, cartaId: string, delay: number, ms = ASSINATURA_MS) => {
+      const assinatura = ASSINATURA[cartaId]
+      if (!pai || !assinatura) return
+      const camada = document.createElement('div')
+      camada.className = 'assinatura'
+      camada.setAttribute('aria-hidden', 'true')
+      Object.assign(camada.style, { left: `${r.x}px`, top: `${r.y}px`, width: `${r.width}px`, height: `${r.height}px` })
+      const por = (forma: string, cor: string, k: Keyframe[], duration: number, atraso: number) => {
+        const i = document.createElement('i')
+        i.className = `p-${forma}`
+        i.style.setProperty('--cor', cor)
+        camada.append(i)
+        ativas.push(i.animate(k, { duration, delay: delay + atraso, easing: 'linear', fill: 'backwards' }))
+        return i
+      }
+      por('brilho', assinatura.cores[0], BRILHAR, ms, 0)
+      if (!calmo) {
+        for (const p of particulas(assinatura, r.width, r.height, ms)) {
+          const i = por(p.forma, p.cor, p.k, p.ms, p.atraso)
+          Object.assign(i.style, { left: `${p.x}px`, top: `${p.y}px`, width: `${p.larg}px`, height: `${p.alt}px` })
+        }
+      }
+      pai.append(camada)
+      copias.push(camada)
+    }
+    const daMesa = el.getBoundingClientRect()
+    const naMesa = (r: DOMRect) => ({ x: r.left - daMesa.left, y: r.top - daMesa.top, width: r.width, height: r.height })
 
     const antes = lugares.current
     const agora = new Map<string, DOMRect>()
@@ -186,6 +223,7 @@ export function useAnimacoes(raiz: RefObject<HTMLElement | null>, anim: Animacao
       if (efeito === 'muda') {
         rodar(faixa, VIRAR, SURGIR)
         rodar(cobertura, COBRIR, SUMIR)
+        assinar(el, naMesa(agora.get(`F${c.dataset.local}`)!), c.dataset.cartaLocal!, 400)
       }
       const palco = el.querySelector(`[data-cena="${c.dataset.local}"]`)
       const carta = palco?.querySelector('.cena-carta')
@@ -204,6 +242,7 @@ export function useAnimacoes(raiz: RefObject<HTMLElement | null>, anim: Animacao
         rodar(palco.querySelector('.cena-giro'), VIRAR, SURGIR, CENA_VIRA_MS)
         rodar(palco.querySelector('.cobertura'), COBRIR, SUMIR, CENA_VIRA_MS)
         rodar(cobertura, ESPERAR, ESPERAR)
+        assinar(carta, { x: 0, y: 0, width: de.width, height: de.height }, c.dataset.cartaLocal!, CENA_VIRA_MS + 400, ASSINATURA_LOCAL_MS)
         rodar(faixa, ENCAIXAR, SURGIR, CENA_MS - 50)
       }
     }
@@ -260,6 +299,15 @@ export function useAnimacoes(raiz: RefObject<HTMLElement | null>, anim: Animacao
       }
       // a carta de verdade só aparece na vaga quando a grande chega lá
       if (!destino) rodar(el.querySelector(`[data-uid="${p.uid}"]`), linha(ESCONDER), linha(ESCONDER))
+    }
+    for (const { uid, cartaId } of anim.assinaturas) {
+      const grande = el.querySelector<HTMLElement>(`[data-palco="${uid}"]`)
+      const r = agora.get(uid)
+      const efeito = anim.cartas[uid]
+      if (grande) {
+        // `offset*` ignora o voo da carta, que já começou
+        assinar(grande, { x: 0, y: 0, width: grande.offsetWidth, height: grande.offsetHeight }, cartaId, PALCO_MS.invoca * CHEGA)
+      } else if (r && efeito) assinar(el, naMesa(r), cartaId, (FACE_MS[efeito] ?? 0) + (anim.atrasos[uid] ?? 0))
     }
     for (const c of el.querySelectorAll('.afundando')) rodar(c, AFUNDAR, SUMIR)
 

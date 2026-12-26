@@ -163,6 +163,7 @@ export function Mesa({ estado, lado, versos, modo, validos, destaque, placarSepa
             key={i}
             className={`coluna ${validos?.has(i) ? 'valido' : ''}`}
             data-local={i}
+            data-carta-local={estado.locais[i]!.cartaId}
             onClick={onLocal ? () => onLocal(i) : undefined}
           >
             {conteudo(estado, i)}

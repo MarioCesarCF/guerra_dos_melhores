@@ -256,6 +256,28 @@ p.erro { background: var(--vermelho); border-radius: 10px; padding: 0.6rem 1rem;
 /* cópia do local que passa por cima das colunas quando dois trocam de lugar */
 .viajante { position: fixed; z-index: 9; box-shadow: 0 6px 20px #000c; }
 
+/* assinatura de cada carta e local (ui/assinaturas.ts): partículas criadas em useAnimacoes.ts */
+.assinatura { position: absolute; z-index: 6; pointer-events: none; }
+.assinatura i { position: absolute; display: grid; place-items: center; opacity: 0; background: var(--cor); }
+.assinatura .p-brilho { inset: -35%; background: radial-gradient(closest-side, var(--cor), transparent); }
+.p-bola { border-radius: 50%; }
+.assinatura .p-chama { background: radial-gradient(closest-side at 50% 65%, #fff, var(--cor) 45%, transparent); border-radius: 50% 50% 45% 45%; }
+.assinatura .p-nuvem { background: radial-gradient(closest-side, var(--cor), transparent); }
+.assinatura .p-bolha { background: radial-gradient(circle at 35% 30%, #fff 12%, transparent 30%); border: 2px solid var(--cor); border-radius: 50%; }
+.p-cristal { clip-path: polygon(50% 0, 85% 40%, 50% 100%, 15% 40%); }
+.p-petala { border-radius: 100% 0 100% 40%; }
+.p-folha { border-radius: 100% 0; }
+.assinatura .p-risco, .assinatura .p-feixe { background: linear-gradient(90deg, transparent, var(--cor), transparent); }
+.p-raio { clip-path: polygon(55% 0, 15% 55%, 45% 55%, 30% 100%, 85% 38%, 55% 38%, 80% 0); }
+.assinatura .p-lamina { background: linear-gradient(90deg, transparent, var(--cor) 25%, #fff 50%, var(--cor) 75%, transparent); border-radius: 50%; }
+.p-estrela { clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); }
+.assinatura .p-anel { background: none; border: 3px solid var(--cor); border-radius: 50%; }
+.p-gota { border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%; }
+.p-pedra { clip-path: polygon(30% 0, 80% 12%, 100% 55%, 70% 100%, 20% 90%, 0 40%); }
+.p-impacto { clip-path: polygon(50% 0, 57% 30%, 79% 10%, 70% 38%, 100% 35%, 76% 52%, 96% 73%, 67% 66%, 66% 98%, 50% 72%, 34% 98%, 33% 66%, 4% 73%, 24% 52%, 0 35%, 30% 38%, 21% 10%, 43% 30%); }
+.p-nota { clip-path: polygon(40% 0, 95% 12%, 95% 32%, 52% 24%, 52% 80%, 42% 96%, 16% 100%, 5% 84%, 16% 68%, 40% 66%); }
+.p-coracao { clip-path: polygon(50% 95%, 8% 50%, 2% 28%, 14% 9%, 34% 7%, 50% 24%, 66% 7%, 86% 9%, 98% 28%, 92% 50%); }
+
 /* local virando: a carta grande no centro da mesa */
 .cena {
   position: absolute; inset: 0; z-index: 8; pointer-events: none;

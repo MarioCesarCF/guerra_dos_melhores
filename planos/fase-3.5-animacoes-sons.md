@@ -1,6 +1,6 @@
 # fase-3.5-animacoes-sons — Animações e sons
 
-**Estado:** `implementado, falta o teste nos celulares` · 2026-12-23
+**Estado:** `entregue e testado nos celulares` · 2026-12-26 (as assinaturas de cartas e locais, no fim, ainda não)
 
 ## Pedido
 
@@ -60,8 +60,7 @@ Fora da revelação: carta pousando ao ser jogada e aviso sonoro quando o oponen
 começa ligado e só depois do primeiro toque, como o celular exige; "reduzir movimento" troca os
 deslocamentos por um esmaecer curto e mantém os sons; a animação nunca mostra informação privada.
 
-**Pendências:**
-- "Alguma coisa mais legal" nas animações — a família vai contar — pode mudar a tabela e a etapa B.
+**Pendências:** nenhuma.
 
 ## Execução
 
@@ -112,3 +111,15 @@ Etapa C — sons
 - **Zou:** só a imagem dos locais viaja; as cartas ficam paradas.
 - **Local removido:** som de trovão; os locais que ficam se juntam no centro da mesa, sem o "Removido".
 - **Música:** volume igual ao da tela de comemoração.
+
+## Assinatura de cada carta e local (2026-12-26)
+
+Ao aparecer (revelada, criada, transformada ou invocada), cada carta, token e local solta um efeito próprio.
+
+- São 23 efeitos reaproveitados (fogo, gelo, raio, corte, pétalas…), com cor e intensidade por carta. A escolha está em
+  `ASSINATURA`, em `src/ui/assinaturas.ts`: para trocar, basta mudar a linha da carta.
+- Os tempos da revelação não mudaram: o efeito cabe no passo que já existia. O motor também não mudou.
+- Carta virada ou escondida pelo Smoker não solta efeito. "Reduzir movimento" mostra só um brilho na cor da carta.
+- Carta nova no CSV sem assinatura faz o teste falhar.
+- Fora do escopo: efeito que sai da carta e atinge o alvo (o motor não registra quem causou cada evento).
+- [ ] Assistir nos celulares, inclusive no mais fraco.

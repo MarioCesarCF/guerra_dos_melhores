@@ -67,6 +67,8 @@ export type Animacao = {
   /** cartas mostradas grandes no centro */
   palco: NoPalco[]
   locais: Record<number, EfeitoLocal>
+  /** cartas que soltam o efeito delas (ui/assinaturas.ts): reveladas, criadas, transformadas ou invocadas */
+  assinaturas: { uid: string; cartaId: string }[]
 }
 
 export type PassoAnimado = {
@@ -82,7 +84,7 @@ const noCampo = (e: Estado, uid: string) => e.cartas[uid]?.zona === 'campo'
 /** Compara dois quadros e os eventos entre eles e diz o que animar. */
 export function animar(antes: Estado, depois: Estado, novos: Evento[]): Animacao {
   const a: Animacao = {
-    antes, cartas: {}, poderes: {}, saidas: [], palco: [], locais: {}, atrasos: {},
+    antes, cartas: {}, poderes: {}, saidas: [], palco: [], locais: {}, atrasos: {}, assinaturas: [],
   }
   const mostrar = (uid: string, efeito: EfeitoPalco, virada = false) =>
     a.palco.push({ uid, dono: depois.cartas[uid]!.dono, efeito, de: antes.cartas[uid]?.zona ?? null, virada })
@@ -135,6 +137,12 @@ export function animar(antes: Estado, depois: Estado, novos: Evento[]): Animacao
         a.locais[ev.b] ??= 'desliza'
         break
     }
+  }
+  for (const { uid, cartaId, revelada, oculta } of Object.values(depois.cartas)) {
+    const ef = a.cartas[uid]
+    const surge = ef === 'vira' || ef === 'cresce' || ef === 'gira' || a.palco.some((p) => p.uid === uid && p.efeito === 'invoca')
+    // carta virada ou oculta (Smoker) não pode se entregar pelo efeito
+    if (surge && revelada && !oculta) a.assinaturas.push({ uid, cartaId })
   }
   // local que virou outro (Onigashima vira Ruínas) não tem evento próprio
   depois.locais.forEach((l, i) => {
