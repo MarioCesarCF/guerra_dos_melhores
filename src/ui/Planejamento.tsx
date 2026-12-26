@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { energiaRestante, motivoInvalido, vencedor } from '../motor'
 import type { Acao, Estado, Lado } from '../motor'
 import { localAtivo } from '../motor/nucleo'
+import { Catalogo } from './Catalogo'
 import { DetalheCarta } from './DetalheCarta'
 import type { Alvo } from './DetalheCarta'
 import { Depuracao } from './Depuracao'
@@ -12,6 +13,7 @@ import { Mesa } from './Mesa'
 import { nomeLocalVisivel } from './arte'
 import { ListaDeck } from './ListaDeck'
 import type { Verso } from './sessao'
+import type { Guia } from './tutorial-roteiro'
 import { tocar } from './som'
 
 type Props = {
@@ -33,15 +35,17 @@ type Props = {
   onReabrir?: () => void
   /** online: volta ao início sem sair da sala */
   onInicio?: () => void
+  /** tutorial: o balão no lugar do oponente, o que fica em destaque e "Sair" em vez de "Desistir" */
+  guia?: Guia & { onProxima: () => void }
 }
 
 /** Mesa e mão de quem está montando o turno. Serve ao modo local e ao online. */
-export function Planejamento({ estado: e, eu, nomes, versos, onAcao, onConfirmar, onDesistir, situacao, placarSeparado, espera, onReabrir, onInicio }: Props) {
+export function Planejamento({ estado: e, eu, nomes, versos, onAcao, onConfirmar, onDesistir, situacao, placarSeparado, espera, onReabrir, onInicio, guia }: Props) {
   const [selecionada, setSelecionada] = useState<string | null>(null)
   const [arrastando, setArrastando] = useState<string | null>(null)
   const [detalhe, setDetalhe] = useState<Alvo | null>(null)
   const [aviso, setAviso] = useState<string | null>(null)
-  const [menu, setMenu] = useState<'fechado' | 'aberto' | 'desistir' | 'log' | 'deck'>('fechado')
+  const [menu, setMenu] = useState<'fechado' | 'aberto' | 'desistir' | 'log' | 'deck' | 'cartas'>('fechado')
   const oponente: Lado = eu === 0 ? 1 : 0
 
   const avisar = (m: string) => {
@@ -67,6 +71,7 @@ export function Planejamento({ estado: e, eu, nomes, versos, onAcao, onConfirmar
   const validos = new Set<number>()
   if (carta) {
     e.locais.forEach((_, i) => {
+      if (guia?.local !== undefined && guia.local !== i) return
       if (localAtivo(e, i) && !motivoInvalido(e, { tipo: 'jogar', jogador: eu, uid: carta, local: i })) validos.add(i)
     })
   }
@@ -93,17 +98,24 @@ export function Planejamento({ estado: e, eu, nomes, versos, onAcao, onConfirmar
       : undefined
 
   return (
-    <main className="partida">
+    <main className={`partida ${guia ? 'guiada' : ''}`}>
       <header className="topo">
-        <span className="jogador">
-          {nomes[oponente]}{placa(oponente)} <small>mão {o.mao.length} · deck {o.deck.length} · cemitério {o.descarte.length}</small>
-          {situacao && <small className="situacao"> · {situacao}</small>}
-        </span>
-        <button className="icone" aria-label="Menu" onClick={() => setMenu('aberto')}>☰</button>
+        {guia ? (
+          <p key={guia.texto} className="balao" aria-live="polite">{guia.texto}</p>
+        ) : (
+          <span className="jogador">
+            {nomes[oponente]}{placa(oponente)} <small>mão {o.mao.length} · deck {o.deck.length} · cemitério {o.descarte.length}</small>
+            {situacao && <small className="situacao"> · {situacao}</small>}
+          </span>
+        )}
+        <div className="topo-botoes">
+          <button className="icone" aria-label="Menu" onClick={() => setMenu('aberto')}>☰</button>
+          {guia?.temProxima && <button className="primario" onClick={guia.onProxima}>Próximo</button>}
+        </div>
       </header>
 
       <Mesa
-        estado={e} lado={eu} versos={versos} modo="planejando" validos={validos} placarSeparado={placarSeparado}
+        estado={e} lado={eu} versos={versos} modo="planejando" validos={validos} guiado={guia?.local} placarSeparado={placarSeparado}
         onLocal={carta ? (i) => !arrastando && selecionada && jogar(selecionada, i) : undefined}
         onFaixa={(i) => setDetalhe({ tipo: 'local', local: i })}
         onCarta={(uid) => setDetalhe({ tipo: 'carta', uid })}
@@ -117,7 +129,7 @@ export function Planejamento({ estado: e, eu, nomes, versos, onAcao, onConfirmar
       </div>
 
       <Mao
-        estado={e} lado={eu} verso={versos[eu]} selecionada={selecionada}
+        estado={e} lado={eu} verso={versos[eu]} selecionada={selecionada} guiada={guia?.uid}
         onSelecionar={setSelecionada}
         onDetalhe={(uid) => setDetalhe({ tipo: 'carta', uid })}
         onArrastar={setArrastando}
@@ -135,7 +147,7 @@ export function Planejamento({ estado: e, eu, nomes, versos, onAcao, onConfirmar
         <div className="barra">
           <button disabled={jogadas.length === 0} onClick={() => tentar(() => onAcao({ tipo: 'desfazer', jogador: eu }))}>Desfazer</button>
           <button disabled={!selecionada} onClick={() => selecionada && setDetalhe({ tipo: 'carta', uid: selecionada })}>Detalhes</button>
-          <button className="primario" onClick={() => tentar(() => onConfirmar())}>Confirmar turno</button>
+          <button className={`${guia?.temProxima || guia?.uid ? '' : 'primario'} ${guia?.confirmar ? 'guiado' : ''}`} onClick={() => tentar(() => onConfirmar())}>Confirmar turno</button>
         </div>
       )}
 
@@ -150,9 +162,12 @@ export function Planejamento({ estado: e, eu, nomes, versos, onAcao, onConfirmar
             <h2>Menu</h2>
             <BotoesDeSom />
             <div className="acoes coluna-acoes">
+              <button onClick={() => setMenu('cartas')}>Cartas do jogo</button>
               <button onClick={() => setMenu('log')}>Log da partida</button>
               {onInicio && <button onClick={onInicio}>Ir para o início (a sala continua)</button>}
-              <button className="perigo" onClick={() => setMenu('desistir')}>Desistir</button>
+              {guia
+                ? <button onClick={onDesistir}>Sair do tutorial</button>
+                : <button className="perigo" onClick={() => setMenu('desistir')}>Desistir</button>}
               <button onClick={() => setMenu('fechado')}>Voltar à partida</button>
             </div>
           </div>
@@ -171,6 +186,7 @@ export function Planejamento({ estado: e, eu, nomes, versos, onAcao, onConfirmar
         </div>
       )}
       {menu === 'deck' && <ListaDeck estado={e} lado={eu} onFechar={() => setMenu('fechado')} />}
+      {menu === 'cartas' && <Catalogo rotuloVoltar="Voltar à partida" onVoltar={() => setMenu('fechado')} />}
       {menu === 'log' && <Depuracao estado={e} nomes={nomes} onFechar={() => setMenu('fechado')} />}
     </main>
   )

@@ -235,6 +235,7 @@ conferindo antes a conta pessoal (`mc.fialho@hotmail.com` / `MarioCesarCF`).
 | **2. Partida local** ✅ | Mesa em retrato, mão, arrastar para o local, confirmar turno, troca de jogador com tela de privacidade, animação da revelação, detalhe da carta, fim de partida | Vocês jogam uma partida inteira no mesmo celular sem travar e com o resultado certo; funciona com o celular sem internet |
 | **3. Online** | Projeto Firebase, entrar com apelido, criar sala/código, entrar, turnos simultâneos, escolhas remotas, desistência, reconexão, revanche, convite por link, limpeza | Dois celulares em redes diferentes (um no 4G) jogam até o fim; bloquear a tela no meio e voltar continua a partida; a sala some quando os dois saem; Rules bloqueiam um terceiro aparelho |
 | **3.5. Animações e sons** | Animação própria por evento do motor (carta desliza ao mover, some ao ser destruída, Poder salta ao mudar, local vira ao aparecer, comemoração no fim); sons de jogar, revelar, destruir, Poder, vitória e derrota; botão de mudo | Cada tipo de evento visível tem animação reconhecível, no modo local e no online; o mudo fica salvo no aparelho; "reduzir movimento" do celular é respeitado; sons funcionam sem internet; "Pular" continua funcionando |
+| **3.6. Menu, tutorial e cartas** | Tela inicial estilizada com o tema do jogo; tutorial "Como jogar"; catálogo com a descrição de todas as cartas e locais | Da tela inicial se chega em um toque a jogar online, jogar no mesmo celular, tutorial e cartas; quem nunca jogou termina o tutorial e sabe jogar um turno sem ajuda; as 107 cartas do CSV aparecem no catálogo com arte e texto; tudo funciona sem internet |
 | **4. Imagens e cache** | Script `sharp`, giro dos locais, precache | Total ≤ 25 MB (esperado ~3 MB); segunda abertura no modo avião mostra todas as artes; Lighthouse PWA "instalável" |
 | **5. Decks** | Montar deck de 12 sem repetidas, filtros por custo/tipo, escolher verso e arte, salvar, escolher deck ao entrar na sala | Criar, editar, apagar e jogar com um deck salvo; deck inválido não pode ser usado |
 | **6. Histórico e eventos** | Registro de cada partida (inclusive desistência), perfil com V/D, eventos em pontos corridos ou mata-mata com ranking no cliente | Partidas aparecem no histórico de todos; um evento de teste com 4 jogadores calcula o ranking e a chave certos |
@@ -254,6 +255,20 @@ aparecer (`src/ui/assinaturas.ts`), ainda por testar nos celulares.
 **Fase 3.5, limites.** Plano em `planos/fase-3.5-animacoes-sons.md`. A animação e o som só reagem aos eventos que o motor já emite; nenhuma regra muda.
 Sons e músicas de licença livre ou gerados por código (o repositório é público: nada de áudio nem melodia do anime), leves e
 no precache. O celular só libera áudio depois do primeiro toque.
+
+**Fase 3.6 implementada** (2026-12-26), por testar nos celulares. Plano em `planos/fase-3.6-menu-tutorial-cartas.md`. Nenhuma regra nem carta muda.
+
+- *Menu:* a tela inicial passa a ter só o título, os botões principais, som e instalar. A configuração do
+  "mesmo celular" (nomes, versos, decks), hoje dentro de `src/ui/Menu.tsx`, vai para uma tela própria.
+  "Continuar partida" e "Voltar para a sala" ficam em destaque quando existirem. Visual com as artes que já
+  estão no projeto.
+- *Tutorial:* partida guiada jogável, com as telas reais: 3 turnos guiados (energia, arrastar, Ao Revelar,
+  Constante, locais) e 3 livres contra jogadas prontas. O menu convida na primeira abertura; depois fica o botão
+  "Como jogar". O texto sai só de `docs/regras.md`.
+- *Cartas:* catálogo dos 74 personagens, 12 cartas criadas e 21 locais, com busca por nome e filtros por
+  tipo, categoria e custo. O toque abre o detalhe: arte, custo, Poder, habilidade, frase e cartas que ela cria.
+  Tudo lido do `cartas.json`, para o catálogo acompanhar o CSV. A Fase 5 (decks) reaproveita a grade e os filtros.
+  O detalhe mostra também "Como funciona", gerado do `regras.md`, e o catálogo abre também durante a partida.
 
 ## 8. Riscos
 

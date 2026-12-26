@@ -9,6 +9,8 @@ type Props = {
   lado: Lado
   verso: Verso
   selecionada: string | null
+  /** tutorial: carta que deve ser jogada */
+  guiada?: string
   onSelecionar: (uid: string | null) => void
   onDetalhe: (uid: string) => void
   /** soltou a carta sobre um local (ou null se soltou fora) */
@@ -22,7 +24,7 @@ type Arrasto = { uid: string; x: number; y: number }
 const LIMIAR = 10
 const PRESSAO_LONGA = 450
 
-export function Mao({ estado: e, lado, verso, selecionada, onSelecionar, onDetalhe, onSoltar, onArrastar }: Props) {
+export function Mao({ estado: e, lado, verso, selecionada, guiada, onSelecionar, onDetalhe, onSoltar, onArrastar }: Props) {
   const usadas = new Set(e.jogadores[lado].jogadas.map((j) => j.uid))
   const mao = e.jogadores[lado].mao.filter((u) => !usadas.has(u))
   const [arrasto, setArrasto] = useState<Arrasto | null>(null)
@@ -98,7 +100,7 @@ export function Mao({ estado: e, lado, verso, selecionada, onSelecionar, onDetal
       {mao.map((uid) => (
         <div
           key={uid}
-          className={`na-mao ${arrasto?.uid === uid ? 'levantada' : ''}`}
+          className={`na-mao ${arrasto?.uid === uid ? 'levantada' : ''} ${guiada === uid ? 'guiado' : ''}`}
           onPointerDown={(ev) => aoPressionar(ev, uid)}
           onPointerMove={aoMover}
           onPointerUp={aoSoltar}

@@ -1,11 +1,14 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { lerSalaSalva } from './online/armazenamento'
 import { codigoDoLink } from './online/codigo'
+import { Catalogo } from './ui/Catalogo'
 import { Menu } from './ui/Menu'
+import { MesmoCelular } from './ui/MesmoCelular'
 import { Partida } from './ui/Partida'
 import { apagar, ler, salvar } from './ui/persistencia'
 import { novaSessao } from './ui/sessao'
 import { aoMudarVisibilidade, liberar } from './ui/som'
+import { Tutorial } from './ui/Tutorial'
 import type { Configuracao, Sessao } from './ui/sessao'
 import { sortearDeck } from './dados/decks'
 
@@ -32,6 +35,7 @@ const CONVITE = lerConvite()
 export function App() {
   const [convite, setConvite] = useState(CONVITE)
   const [online, setOnline] = useState(!!CONVITE)
+  const [tela, setTela] = useState<'menu' | 'mesmo-celular' | 'cartas' | 'tutorial'>('menu')
   const [salva, setSalva] = useState<Sessao | null>(() => ler())
   const [sessao, setSessao] = useState<Sessao | null>(null)
   const [ultima, setUltima] = useState<Configuracao | null>(null)
@@ -60,6 +64,7 @@ export function App() {
 
   const sair = () => {
     setSessao(null)
+    setTela('menu')
     setSalva(ler())
   }
 
@@ -90,16 +95,39 @@ export function App() {
       />
     )
   }
+  if (tela === 'mesmo-celular') {
+    return (
+      <MesmoCelular
+        onVoltar={() => setTela('menu')}
+        onIniciar={(c) => {
+          apagar()
+          iniciar(c)
+        }}
+      />
+    )
+  }
+  if (tela === 'tutorial') {
+    return (
+      <Tutorial
+        onSair={() => setTela('menu')}
+        onCartas={() => setTela('cartas')}
+        onOnline={() => {
+          setTela('menu')
+          setOnline(true)
+        }}
+      />
+    )
+  }
+  if (tela === 'cartas') return <Catalogo rotuloVoltar="Voltar" onVoltar={() => setTela('menu')} />
   return (
     <Menu
       sala={lerSalaSalva()?.codigo ?? null}
       onOnline={() => setOnline(true)}
       podeContinuar={!!salva}
       onContinuar={() => salva && setSessao(salva)}
-      onIniciar={(c) => {
-        apagar()
-        iniciar(c)
-      }}
+      onMesmoCelular={() => setTela('mesmo-celular')}
+      onCartas={() => setTela('cartas')}
+      onTutorial={() => setTela('tutorial')}
     />
   )
 }

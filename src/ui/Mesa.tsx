@@ -19,6 +19,8 @@ type Props = {
   modo: 'planejando' | 'publico'
   /** locais que aceitam a carta em mãos (destacados) */
   validos?: Set<number>
+  /** tutorial: local para onde a carta deve ir */
+  guiado?: number
   destaque?: Set<string>
   /** online: a pontuação de cada um fica do seu lado do local; senão, as duas embaixo dele */
   placarSeparado?: boolean
@@ -41,7 +43,7 @@ const ordemNaMesa = (e: Estado) =>
 
 const NOME_ZONA: Record<Pilha, string> = { mao: 'Mão', deck: 'Deck', descarte: 'Cemitério' }
 
-export function Mesa({ estado, lado, versos, modo, validos, destaque, placarSeparado, anim, onLocal, onFaixa, onCarta }: Props) {
+export function Mesa({ estado, lado, versos, modo, validos, guiado, destaque, placarSeparado, anim, onLocal, onFaixa, onCarta }: Props) {
   const raiz = useRef<HTMLDivElement>(null)
   useAnimacoes(raiz, anim)
   const ordem = ordemNaMesa(estado)
@@ -161,7 +163,7 @@ export function Mesa({ estado, lado, versos, modo, validos, destaque, placarSepa
         return (
           <div
             key={i}
-            className={`coluna ${validos?.has(i) ? 'valido' : ''}`}
+            className={`coluna ${validos?.has(i) ? 'valido' : ''} ${guiado === i ? 'guiado' : ''}`}
             data-local={i}
             data-carta-local={estado.locais[i]!.cartaId}
             onClick={onLocal ? () => onLocal(i) : undefined}

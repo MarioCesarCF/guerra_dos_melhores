@@ -25,3 +25,6 @@ export type CartaLocal = {
 }
 
 export type Carta = CartaDeJogo | CartaLocal
+
+/** Uma linha de "Como ler cada carta" do regras.md. `caso` só existe nas combinações. */
+export type Explicacao = { caso?: string; texto: string }

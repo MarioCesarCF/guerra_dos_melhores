@@ -113,6 +113,8 @@ oponente".
 | Dressrosa, Sugar | "Virar boneco" troca a carta por um Boneco 1/1 sem habilidade. |
 | Amazon Lily | "Efeito anulado" inclui Ao Revelar e Constante. |
 | Zou | No começo de cada turno troca de posição com outro local aleatório. As cartas ficam onde estavam: as que estavam embaixo do Zou passam a estar no outro local e a sofrer o efeito dele. |
+| Kuma | Embaralha a mão de cada jogador no deck; o oponente compra (mão que tinha − 1) e o dono compra (mão que tinha + 1). |
+| Arlong | Embaralha 2 Homens Peixe no deck do oponente. |
 
 ### Combinações
 
@@ -142,5 +144,3 @@ oponente".
 | Brook com Mansherry | O Brook volta num local aleatório. |
 | Cavendish | +4 se estiver em campo no 5º turno ou for jogado nele. |
 | Baby 5 | Só sorteia entre cartas reveladas (as viradas do Smoker escapam). |
-
-Kuma: embaralha a mão de cada jogador no deck; o oponente compra (mão que tinha − 1) e o dono compra (mão que tinha + 1). Arlong: embaralha 2 Homens Peixe no deck do oponente.

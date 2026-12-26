@@ -11,5 +11,6 @@ coverage/
 assets/originais/artes/
 # gerado por scripts/cartas.ts
 src/dados/cartas.json
+src/dados/explicacoes.json
 # gerado por scripts/imagens.ts
 public/img/

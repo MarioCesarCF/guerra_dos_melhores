@@ -48,6 +48,75 @@ small, .pequeno { opacity: 0.7; font-size: 0.75rem; }
 .verso.marcado { border-color: var(--ouro); box-shadow: 0 0 0 2px var(--ouro); }
 .deck { font-size: 0.72rem; opacity: 0.75; margin: 0; line-height: 1.4; }
 
+/* ---------- tela inicial: a mão de cartas contra o sol, no horizonte ---------- */
+.inicio {
+  min-height: 100%; display: flex; flex-direction: column; text-align: center; overflow: hidden;
+  --horizonte: #ff9f2e;
+}
+.ceu {
+  flex: 1; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 0.8rem;
+  padding: calc(env(safe-area-inset-top) + 1.2rem) 1rem 0; overflow: hidden;
+  background: linear-gradient(#0d1a3a, #2b2a52 45%, #8a3b3a 80%, #d9682b);
+}
+.ceu::before {
+  content: ''; position: absolute; left: 50%; bottom: -70px; width: min(96vw, 420px); aspect-ratio: 1; border-radius: 50%;
+  transform: translateX(-50%); background: linear-gradient(#ffd45e, var(--horizonte) 75%); box-shadow: 0 0 70px #ffb03a80;
+}
+.inicio h1 {
+  position: relative; display: grid; font-family: 'Avenir Next Condensed', 'Roboto Condensed', sans-serif-condensed, 'Arial Narrow', sans-serif;
+  font-weight: 900; font-size: clamp(3.6rem, 21vw, 5.6rem); line-height: 0.86; letter-spacing: -0.02em;
+  color: #fff4d6; text-shadow: 0 4px 0 #0d1a3a, 0 0 14px #0d1a3a;
+}
+.inicio h1 span { font-size: 0.5em; line-height: 1; letter-spacing: 0; }
+.mao-inicio { position: relative; height: min(clamp(150px, 27vh, 230px), 47vw); aspect-ratio: 3 / 4; }
+.mao-inicio > div {
+  position: absolute; inset: 0; transform-origin: 50% 130%;
+  transform: translate(calc(var(--i) * 12%), 14%) rotate(calc(var(--i) * 11deg));
+  animation: abrir-leque 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.1) backwards;
+}
+.mao-inicio .carta { height: 100%; border-radius: 9px; border: 2px solid #0d1a3a; box-shadow: 0 4px 12px #0d1a3a99; }
+@keyframes abrir-leque { from { transform: translateY(110%); } }
+.mar {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.7rem;
+  padding: 1.6rem 1rem calc(env(safe-area-inset-bottom) + 1rem);
+  background: linear-gradient(#16305c, #0a1733);
+}
+/* reflexo do sol na água */
+.mar::before {
+  content: ''; position: absolute; left: 50%; top: 0; width: min(70vw, 320px); height: 100%; transform: translateX(-50%);
+  background: repeating-linear-gradient(var(--horizonte) 0 2px, transparent 2px 11px); opacity: 0.45;
+  mask-image: radial-gradient(50% 60% at 50% 0, #000, transparent); -webkit-mask-image: radial-gradient(50% 60% at 50% 0, #000, transparent);
+}
+.mar > * { position: relative; }
+.opcoes-inicio { display: grid; gap: 0.6rem; width: 100%; max-width: 380px; }
+.opcoes-inicio .par { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+.opcoes-inicio .grande { min-height: 54px; font-weight: 700; }
+.inicio button:not(.primario) { background: #1b2f5a; border-color: #4a66a3; }
+/* celular pequeno com partida salva: um botão a mais, leque menor */
+@media (max-height: 740px) {
+  .inicio.cheio .mao-inicio { height: 110px; }
+  .inicio.cheio .opcoes-inicio .grande { min-height: 50px; padding-block: 0.5rem; }
+}
+/* celular deitado: sem altura para o leque */
+@media (max-height: 480px) { .mao-inicio { display: none; } .ceu { padding-bottom: 1rem; } }
+
+/* ---------- tutorial: o balão ocupa o topo da partida, sem cobrir a mesa nem a mão ---------- */
+.guiada .topo { align-items: stretch; min-height: 92px; }
+.guiada .aviso { top: calc(env(safe-area-inset-top) + 104px); }
+.topo-botoes { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; gap: 4px; }
+.balao {
+  flex: 1; margin: 0; display: flex; align-items: center; padding: 6px 12px; border-radius: 12px 12px 4px 12px;
+  background: #fff4d6; color: #14213d; font-size: 0.92rem; line-height: 1.3; font-weight: 600; animation: esmaecer-fala 0.25s ease-out;
+}
+@keyframes esmaecer-fala { from { opacity: 0; } }
+/* colunas mais estreitas em tela baixa: a altura do balão sai das cartas */
+.guiada .mesa { --col: min(calc((100% - 8px) / 3), 15vh); }
+.guiado { animation: chamar 1.3s ease-in-out infinite; }
+.na-mao.guiado { border-radius: 6px; }
+.coluna.guiado { border-color: var(--ouro); }
+@keyframes chamar { 0%, 100% { box-shadow: 0 0 0 0 #fca31100; } 50% { box-shadow: 0 0 0 4px #fca311; } }
+.fim-tutorial { margin: 0; flex-basis: 100%; }
+
 /* ---------- partida ---------- */
 .partida {
   height: 100%; display: flex; flex-direction: column; gap: 4px;
@@ -125,6 +194,8 @@ small, .pequeno { opacity: 0.7; font-size: 0.75rem; }
   background: var(--painel); border-radius: 14px; padding: 1rem; max-height: 100%; overflow-y: auto;
   width: min(100%, 380px); display: flex; flex-direction: column; align-items: center; gap: 0.5rem; text-align: center;
 }
+/* texto longo rola; sem isto a arte encolhe para caber */
+.detalhe > * { flex-shrink: 0; }
 .detalhe h2 { margin: 0; color: var(--ouro); }
 .detalhe p { margin: 0; }
 .detalhe-local { width: 100%; border-radius: 8px; }
@@ -160,6 +231,42 @@ small, .pequeno { opacity: 0.7; font-size: 0.75rem; }
 .criadas img { width: 30px; height: 40px; object-fit: cover; border-radius: 4px; }
 .criadas small { display: block; }
 
+.como-funciona { width: 100%; background: #14213d; border-radius: 10px; text-align: left; font-size: 0.9rem; line-height: 1.45; }
+.como-funciona summary { padding: 0.7rem 0.8rem; min-height: 44px; cursor: pointer; font-weight: 700; }
+.como-funciona p { padding: 0 0.8rem 0.7rem; }
+
+/* ---------- catálogo de cartas: também abre por cima da partida ---------- */
+.catalogo {
+  position: fixed; inset: 0; z-index: 30; overflow-y: auto; background: #14213d;
+  padding: 0 calc(env(safe-area-inset-right) + 12px) calc(env(safe-area-inset-bottom) + 1rem) calc(env(safe-area-inset-left) + 12px);
+}
+.catalogo > * { max-width: 760px; margin-inline: auto; }
+.catalogo-topo {
+  position: sticky; top: 0; z-index: 2; background: #14213d; display: grid; gap: 8px;
+  padding: calc(env(safe-area-inset-top) + 10px) 0 10px;
+}
+.catalogo-titulo { display: flex; align-items: center; justify-content: space-between; }
+.catalogo-titulo h1 { font-size: 1.8rem; }
+.catalogo input, .catalogo select {
+  font: inherit; font-size: 1rem; min-height: 44px; min-width: 0; width: 100%; padding: 0.4rem 0.6rem; border-radius: 8px;
+  border: 1px solid var(--borda); background: var(--painel); color: inherit; user-select: text; -webkit-user-select: text;
+}
+.catalogo select:disabled { opacity: 0.4; }
+.catalogo-filtros { display: grid; grid-template-columns: 1.3fr 1.2fr 1fr; gap: 6px; }
+.catalogo h2 { font-size: 1.05rem; margin: 0.8rem 0 0.5rem; }
+.grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px; }
+.grade.de-locais { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.grade button { padding: 0; border: 0; background: none; border-radius: 6px; }
+.grade.de-locais button { background: var(--painel); overflow: hidden; }
+.grade.de-locais img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.grade.de-locais span { display: block; padding: 6px; font-size: 0.85rem; }
+.catalogo .detalhe .fechar { position: sticky; bottom: 0; width: 100%; box-shadow: 0 0 0 1rem var(--painel); }
+.catalogo-vazio { text-align: center; padding: 3rem 1rem; }
+.artes { display: flex; gap: 8px; }
+.artes button { padding: 2px; min-width: 44px; border-width: 2px; }
+.artes button[aria-pressed='true'] { border-color: var(--ouro); }
+.artes img { width: 42px; height: 56px; object-fit: cover; border-radius: 6px; }
+
 /* ---------- escolha e fim ---------- */
 .opcoes { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; width: 100%; }
 .opcao { width: 28%; max-width: 110px; }
@@ -175,7 +282,6 @@ small, .pequeno { opacity: 0.7; font-size: 0.75rem; }
 .narracao { min-height: 4rem; }
 
 /* ---------- online ---------- */
-.divisor { margin: 0.5rem 0 0; font-size: 1rem; opacity: 0.8; }
 .online { height: 100%; display: flex; flex-direction: column; }
 .online .tela { flex: 1; min-height: 0; overflow-y: auto; }
 .faixa-conexao {
@@ -320,4 +426,6 @@ p.erro { background: var(--vermelho); border-radius: 10px; padding: 0.6rem 1rem;
   .faixa-turno { animation-name: esmaecer; }
   .carta.pendente, .resumo.vitoria { animation: none; }
   .confete { display: none; }
+  .mao-inicio > div, .balao { animation: none; }
+  .guiado { animation: none; box-shadow: 0 0 0 3px var(--ouro); }
 }

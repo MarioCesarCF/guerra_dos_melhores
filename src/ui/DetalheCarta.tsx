@@ -3,6 +3,7 @@ import { custo, poder } from '../motor'
 import { carta, cartaDeJogo } from '../motor/dados'
 import type { Estado } from '../motor'
 import { Carta } from './Carta'
+import { CartasCriadas, TextoCarta } from './TextoCarta'
 import type { Verso } from './sessao'
 import { nomeCarta, urlCarta, urlVersoLocal } from './arte'
 import { criadasPor } from './criadas'
@@ -77,26 +78,8 @@ export function DetalheCarta({ estado: e, alvo, verso, onFechar, acoes }: Props)
             {atual !== null && atual !== c.poder && <span className="impresso"> (impresso {c.poder})</span>}
           </p>
         )}
-        <p className="habilidade">{c.habilidade || (c.tipo === 'local' ? 'Sem efeito.' : 'Sem habilidade.')}</p>
-        {c.frase && <p className="frase">{c.frase}</p>}
-        {outras.length > 0 && (
-          <div className="criadas">
-            {outras.map((id) => {
-              const o = carta(id)
-              return (
-                <button key={id} onClick={() => trazer(id)}>
-                  <img src={urlCarta(id)} alt="" />
-                  <span>
-                    {id === principal ? `Voltar para ${o.nome}` : `Cria ${o.nome}`}
-                    {o.tipo !== 'local' && id !== principal && (
-                      <small>Custo {o.custo} · Poder {o.poder} · {o.habilidade || 'Sem habilidade.'}</small>
-                    )}
-                  </span>
-                </button>
-              )
-            })}
-          </div>
-        )}
+        <TextoCarta cartaId={frente} />
+        <CartasCriadas ids={outras} principal={principal} onTrazer={trazer} />
         <div className="acoes">
           {acoes?.map((a) => (
             <button key={a.rotulo} className="primario" onClick={a.onClick}>{a.rotulo}</button>
